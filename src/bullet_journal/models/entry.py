@@ -106,7 +106,9 @@ class Entry(ABC):
 
     def __eq__(self, other) -> bool:
         """Deux entrees sont egales si elles ont le meme identifiant."""
-        return isinstance(other, Entry) and self.id == other.id
+        if not isinstance(other, Entry):
+            return NotImplemented
+        return self.id == other.id
 
     def __hash__(self) -> int:
         """Hache l'entree selon son identifiant."""

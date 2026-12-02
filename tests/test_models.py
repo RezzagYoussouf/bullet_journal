@@ -60,6 +60,8 @@ def test_entries_have_unique_ids(dummy_entry_cls):
     assert a != b
     assert a == a
     assert len({a, b}) == 2
+    assert a != "Meme nom"
+    assert a.__eq__("Meme nom") is NotImplemented
 
 
 @pytest.mark.parametrize("bad_name", ["", "   ", None, 42])
@@ -107,7 +109,7 @@ def test_str_and_repr(dummy_entry_cls):
 
 
 def test_validate(dummy_entry_cls):
-    """validate detecte un etat interne incoherent."""
+    """La methode validate detecte un etat interne incoherent."""
     entry = dummy_entry_cls("ok")
     entry.validate()
     entry._name = " "

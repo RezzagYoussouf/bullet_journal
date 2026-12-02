@@ -395,7 +395,10 @@ docs/_build/
     `AAAA-MM-JJ`, `InvalidDateError` sinon (fonction `to_date`) ;
   - `to_symbol()` abstraite, `validate()`, `__str__` au format
     `symbole nom — description`.
-- `tests/test_models.py` : 25 tests sur les exceptions, `TaskState` et `Entry`.
+- `tests/test_models.py` : 25 tests sur les exceptions, `TaskState` et `Entry`
+  (couverture 100 %).
+- `.flake8` : configuration du controle de style ; les modules encore vides
+  ont une docstring indiquant l'etape ou ils seront implementes.
 
 ### Etape 3 : types d'entrees (branche `etape3`)
 
@@ -421,6 +424,12 @@ A faire par les autres membres (les fichiers contiennent des commentaires
 
 ```powershell
 python -m pytest
+```
+
+Verifier le style (PEP 8 et docstrings) :
+
+```powershell
+python -m flake8
 ```
 
 Si un plugin pytest installe globalement provoque une erreur (par exemple
