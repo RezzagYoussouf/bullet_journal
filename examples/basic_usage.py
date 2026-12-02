@@ -51,6 +51,17 @@ def main() -> None:
         except BulletJournalError as error:
             print(f"{type(error).__name__} : {error}")
 
+    print("\n=== Cycle de vie d'une tache ===")
+    print(projet, "| active :", projet.is_active)
+    projet.schedule()
+    print(projet, "| planifiee")
+    projet.complete()
+    print(projet, "| terminee, active :", projet.is_active)
+    try:
+        projet.reopen()
+    except BulletJournalError as error:
+        print(f"{type(error).__name__} : {error}")
+
     # TODO etape 3 : ajouter des exemples de Note et Event quand ils
     # seront implementes.
     # TODO etape 4 : ajouter des exemples de DailyLog et BulletJournal.

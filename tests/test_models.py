@@ -167,7 +167,7 @@ def test_task_display_with_signifiers(priority, idea, expected):
 def test_task_symbol_follows_state():
     """Le symbole affiche correspond a l'etat courant."""
     task = Task("x")
-    task._state = TaskState.COMPLETED
+    task.complete()
     assert task.to_symbol() == "×"
 
 

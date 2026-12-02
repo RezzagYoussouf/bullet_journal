@@ -1,4 +1,4 @@
-"""Enumeration des etats possibles d'une tache."""
+"""Enumeration des etats possibles d'une tache et transitions autorisees."""
 
 from enum import Enum
 
@@ -17,6 +17,10 @@ class TaskState(Enum):
         """Retourne le symbole Bullet Journal associe a l'etat."""
         return _SYMBOLS[self]
 
+    def can_transition_to(self, new_state: "TaskState") -> bool:
+        """Indique si le passage de cet etat vers ``new_state`` est permis."""
+        return new_state in ALLOWED_TRANSITIONS[self]
+
 
 _SYMBOLS = {
     TaskState.TODO: "•",
@@ -25,3 +29,21 @@ _SYMBOLS = {
     TaskState.SCHEDULED: "<",
     TaskState.ABANDONED: "~",
 }
+
+# Table des transitions (README, section 2) : etat actuel -> etats permis.
+# Rester dans le meme etat est toujours permis (operation sans effet).
+ALLOWED_TRANSITIONS = {
+    TaskState.TODO: frozenset(TaskState),
+    TaskState.COMPLETED: frozenset({TaskState.COMPLETED}),
+    TaskState.MIGRATED: frozenset({
+        TaskState.TODO,
+        TaskState.COMPLETED,
+        TaskState.MIGRATED,
+        TaskState.ABANDONED,
+    }),
+    TaskState.SCHEDULED: frozenset(TaskState),
+    TaskState.ABANDONED: frozenset({TaskState.ABANDONED}),
+}
+
+# Etats dans lesquels une tache reste "a traiter" (utile pour la migration).
+ACTIVE_STATES = frozenset({TaskState.TODO, TaskState.SCHEDULED})

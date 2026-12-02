@@ -378,7 +378,9 @@ docs/_build/
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
-| 4 a 10 | A faire | Voir le plan de travail |
+| 4 | A faire | `DailyLog`, `MonthlyLog`, `BulletJournal` (apres l'etape 3) |
+| 5 | En cours | Transitions faites ; test de la table complete a ecrire |
+| 6 a 10 | A faire | Voir le plan de travail |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
 
@@ -420,6 +422,43 @@ A faire par les autres membres (les fichiers contiennent des commentaires
   `○`.
 - [ ] Tests de `Note` et `Event` en bas de `tests/test_models.py`.
 
+### Etape 5 : cycle de vie des taches (branche `etape5`)
+
+L'etape 5 est traitee avant l'etape 4 : elle ne concerne que `Task` et peut
+avancer pendant que `Note` et `Event` sont completes.
+
+Fait :
+
+- `models/state.py` : table `ALLOWED_TRANSITIONS` (section 2 du README),
+  methode `TaskState.can_transition_to()`, ensemble `ACTIVE_STATES`.
+- `models/task.py` :
+  - `change_state(new_state)` : seule methode qui modifie l'etat ; leve
+    `InvalidStateTransitionError` si la transition est interdite et
+    `TypeError` si l'argument n'est pas un `TaskState` ;
+  - raccourcis `complete()`, `migrate()`, `schedule()`, `cancel()` et
+    `reopen()` (retour a `TODO`), qui passent tous par `change_state()` ;
+  - propriete `is_active` : vraie pour une tache a faire ou planifiee.
+- Rester dans le meme etat (par exemple appeler `complete()` deux fois) est
+  permis et sans effet, conformement a la table.
+- `tests/test_task_lifecycle.py` : raccourcis, etats finaux, cas d'erreur,
+  scenario complet.
+
+Exemple :
+
+```python
+from bullet_journal import Task
+
+task = Task("Rendre le projet", priority=True)
+task.schedule()      # * < Rendre le projet
+task.complete()      # * × Rendre le projet
+task.reopen()        # InvalidStateTransitionError : COMPLETED -> TODO
+```
+
+A faire par les autres membres :
+
+- [ ] Test parametre des 25 cases de la table des transitions en bas de
+  `tests/test_task_lifecycle.py` (modele fourni en commentaire).
+
 ### Lancer les tests
 
 ```powershell
@@ -437,5 +476,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Terminer l'etape 3 (`Note`, `Event` et leurs tests), puis etape 4 :
-`DailyLog`, `MonthlyLog` et `BulletJournal`.
+Terminer l'etape 3 (`Note`, `Event` et leurs tests) et le test de la table
+des transitions, puis etape 4 : `DailyLog`, `MonthlyLog` et `BulletJournal`.
