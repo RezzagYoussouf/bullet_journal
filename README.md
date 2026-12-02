@@ -186,8 +186,10 @@ Les evenements et les notes n'ont pas de `TaskState` :
 | Abandonner | interdit : le contexte n'a pas de sens | interdit |
 | Terminer | interdit : un evenement n'est pas execute | interdit |
 
-Une tentative de migration d'une note ou d'un evenement doit lever
-`InvalidStateTransitionError`.
+Une tentative de migration (ou toute autre operation propre aux taches) sur
+une note ou un evenement doit lever `InvalidEntryTypeError`.
+`InvalidStateTransitionError` est reserve aux transitions interdites entre
+deux etats d'une tache.
 
 ## 3. Arborescence complete prevue
 
@@ -375,7 +377,7 @@ docs/_build/
 |---|---|---|
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
-| 3 | A faire | `Task`, `Event`, `Note` |
+| 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
 | 4 a 10 | A faire | Voir le plan de travail |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -395,6 +397,26 @@ docs/_build/
     `symbole nom — description`.
 - `tests/test_models.py` : 25 tests sur les exceptions, `TaskState` et `Entry`.
 
+### Etape 3 : types d'entrees (branche `etape3`)
+
+Fait :
+
+- `models/task.py` : classe `Task`. Etat initial `TODO`, etat en lecture
+  seule (il ne changera que via `change_state()` a l'etape 5), signifiants
+  `priority` (`*`) et `idea` (`!`), symbole selon l'etat.
+  Affichage : `* • Acheter des fournitures — preparer la rentree`.
+- `models/entry.py` : ajout de `signifiers()`, utilise par `__str__`.
+- Tests de `Task` dans `tests/test_models.py`.
+
+A faire par les autres membres (les fichiers contiennent des commentaires
+`TODO (camarade)` qui expliquent quoi faire) :
+
+- [ ] `models/note.py` : `to_symbol()` retourne `–`.
+- [ ] `models/event.py` : attributs `event_date` (par defaut la date du log)
+  et `event_time` (facultatif, `time` ou `"HH:MM"`), `to_symbol()` retourne
+  `○`.
+- [ ] Tests de `Note` et `Event` en bas de `tests/test_models.py`.
+
 ### Lancer les tests
 
 ```powershell
@@ -406,5 +428,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Etape 3 : implementer `Task`, `Event` et `Note` en heritant de `Entry`, avec
-leurs symboles et les signifiants `priority` et `idea` pour les taches.
+Terminer l'etape 3 (`Note`, `Event` et leurs tests), puis etape 4 :
+`DailyLog`, `MonthlyLog` et `BulletJournal`.

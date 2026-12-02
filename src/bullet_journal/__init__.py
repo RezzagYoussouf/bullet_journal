@@ -11,7 +11,7 @@ from bullet_journal.exceptions import (
     InvalidStateTransitionError,
     PersistenceError,
 )
-from bullet_journal.models import Entry, TaskState
+from bullet_journal.models import Entry, Event, Note, Task, TaskState
 
 __version__ = "0.1.0"
 
@@ -22,9 +22,12 @@ __all__ = [
     "EmptyNameError",
     "Entry",
     "EntryNotFoundError",
+    "Event",
     "InvalidDateError",
     "InvalidEntryTypeError",
     "InvalidStateTransitionError",
+    "Note",
     "PersistenceError",
+    "Task",
     "TaskState",
 ]

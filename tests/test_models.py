@@ -5,7 +5,7 @@ from datetime import date, datetime
 import pytest
 
 from bullet_journal import exceptions as exc
-from bullet_journal.models import Entry, TaskState
+from bullet_journal.models import Entry, Task, TaskState
 
 
 @pytest.mark.parametrize(
@@ -113,3 +113,69 @@ def test_validate(dummy_entry_cls):
     entry._name = " "
     with pytest.raises(exc.EmptyNameError):
         entry.validate()
+
+
+# --- Task -----------------------------------------------------------------
+
+
+def test_task_defaults():
+    """Une tache commence a faire, sans signifiant."""
+    task = Task("Reviser")
+    assert task.state is TaskState.TODO
+    assert task.priority is False
+    assert task.idea is False
+    assert task.to_symbol() == "•"
+    assert str(task) == "• Reviser"
+
+
+def test_task_inherits_entry_validation():
+    """Task applique les memes regles que Entry."""
+    with pytest.raises(exc.EmptyNameError):
+        Task("  ")
+    with pytest.raises(exc.InvalidDateError):
+        Task("x", log_date="pas une date")
+
+
+def test_task_state_is_read_only():
+    """L'etat ne peut pas etre modifie directement."""
+    task = Task("x")
+    with pytest.raises(AttributeError):
+        task.state = TaskState.COMPLETED
+
+
+@pytest.mark.parametrize(
+    "priority, idea, expected",
+    [
+        (True, False, "* • Acheter des fournitures — preparer la rentree"),
+        (False, True, "! • Acheter des fournitures — preparer la rentree"),
+        (True, True, "*! • Acheter des fournitures — preparer la rentree"),
+    ],
+)
+def test_task_display_with_signifiers(priority, idea, expected):
+    """Les signifiants * et ! precedent le symbole."""
+    task = Task(
+        "Acheter des fournitures",
+        "preparer la rentree",
+        priority=priority,
+        idea=idea,
+    )
+    assert str(task) == expected
+
+
+def test_task_symbol_follows_state():
+    """Le symbole affiche correspond a l'etat courant."""
+    task = Task("x")
+    task._state = TaskState.COMPLETED
+    assert task.to_symbol() == "×"
+
+
+# --- Note et Event --------------------------------------------------------
+# TODO (camarade) : ecrire les tests de Note et Event une fois les classes
+# implementees, par exemple :
+#   - Note("x").to_symbol() == "–" et str(Note("a", "b")) == "– a — b"
+#   - Note herite des validations (nom vide -> EmptyNameError)
+#   - Event("x").to_symbol() == "○"
+#   - Event sans event_date -> event_date == log_date
+#   - Event(event_date="2026-12-24") -> date(2026, 12, 24)
+#   - Event(event_time="14:30") -> time(14, 30) ; event_time None accepte
+#   - Event(event_time="25:00") ou event_time=42 -> InvalidDateError

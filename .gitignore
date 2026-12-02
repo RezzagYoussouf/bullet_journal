@@ -15,3 +15,6 @@ docs/_build/
 *.log
 .vscode/
 .idea/
+
+# Notes locales pour l equipe
+A_FAIRE_CAMARADES.md
