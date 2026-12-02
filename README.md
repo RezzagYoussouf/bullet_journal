@@ -147,7 +147,7 @@ classDiagram
 | Terminee | `×` |
 | Migree | `>` |
 | Planifiee | `<` |
-| Abandonnee | aucune represente par l'etat ou son symbole non standard |
+| Abandonnee | `~` (choix du projet, pas de symbole standard) |
 | Priorite | `*` |
 | Idee | `!` |
 
@@ -369,13 +369,42 @@ docs/_build/
 .idea/
 ```
 
+## 7. Avancement
+
+| Etape | Statut | Contenu |
+|---|---|---|
+| 1 | Fait | README, modele objet, arborescence, plan de travail |
+| 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
+| 3 | A faire | `Task`, `Event`, `Note` |
+| 4 a 10 | A faire | Voir le plan de travail |
+
+### Etape 2 : exceptions et classes de base (branche `etape2`)
+
+- `exceptions.py` : les 9 exceptions du tableau de la section 4, toutes
+  heritees de `BulletJournalError`.
+- `models/state.py` : enumeration `TaskState`. Chaque etat expose son symbole
+  via `TaskState.X.symbol` (`•`, `×`, `>`, `<`, `~`).
+- `models/entry.py` : classe abstraite `Entry`.
+  - identifiant `uuid4` ; l'egalite et le hachage reposent sur cet identifiant ;
+  - nom obligatoire, nettoye des espaces, `EmptyNameError` sinon (aussi lors
+    d'un renommage) ;
+  - `created_at` automatique ;
+  - `log_date` accepte une `date`, un `datetime` ou une chaine ISO
+    `AAAA-MM-JJ`, `InvalidDateError` sinon (fonction `to_date`) ;
+  - `to_symbol()` abstraite, `validate()`, `__str__` au format
+    `symbole nom — description`.
+- `tests/test_models.py` : 25 tests sur les exceptions, `TaskState` et `Entry`.
+
+### Lancer les tests
+
+```powershell
+python -m pytest
+```
+
+Si un plugin pytest installe globalement provoque une erreur (par exemple
+`pytest-flask`), le desactiver : `python -m pytest -p no:flask`.
+
 ## Prochaine etape
 
-Une fois ce README valide, l'etape suivante sera la creation du squelette du
-code : `pyproject.toml`, exceptions, classe abstraite `Entry`, enumeration
-`TaskState`, puis les premieres classes `Task`, `Event` et `Note`. Nous ajouterons
-egalement les premiers tests afin de verifier le modele avant les logs et la
-persistance.
-
-
-### TEST 
+Etape 3 : implementer `Task`, `Event` et `Note` en heritant de `Entry`, avec
+leurs symboles et les signifiants `priority` et `idea` pour les taches.
