@@ -380,7 +380,8 @@ docs/_build/
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
 | 4 | A faire | `DailyLog`, `MonthlyLog`, `BulletJournal` (apres l'etape 3) |
 | 5 | En cours | Transitions faites ; test de la table complete a ecrire |
-| 6 a 10 | A faire | Voir le plan de travail |
+| 6 a 9 | A faire | Voir le plan de travail |
+| 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
 
@@ -458,6 +459,13 @@ A faire par les autres membres :
 
 - [ ] Test parametre des 25 cases de la table des transitions en bas de
   `tests/test_task_lifecycle.py` (modele fourni en commentaire).
+
+### Integration continue (avancee depuis l'etape 10)
+
+`.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
+avec Python 3.10 et 3.12 : installation de `requirements.txt`, `flake8`, puis
+`pytest` avec la couverture. Une PR ne doit etre fusionnee que si la CI est
+verte.
 
 ### Lancer les tests
 
