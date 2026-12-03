@@ -1,0 +1,5 @@
+[flake8]
+max-line-length = 79
+# D401 verifie l'imperatif en anglais : non pertinent pour des docstrings en francais.
+extend-ignore = D401
+exclude = .git,__pycache__,build,dist,docs/_build,.venv,venv
