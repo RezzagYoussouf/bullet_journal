@@ -403,7 +403,7 @@ docs/_build/
 - `.flake8` : configuration du controle de style ; les modules encore vides
   ont une docstring indiquant l'etape ou ils seront implementes.
 
-### Etape 3 : types d'entrees (branche `etape3`)
+### Etape 3 : types d'entrees (branche `etape3`, poursuivie sur `etape5`)
 
 Fait :
 
@@ -414,7 +414,8 @@ Fait :
 - `models/entry.py` : ajout de `signifiers()`, utilise par `__str__`.
 - Tests de `Task` dans `tests/test_models.py`.
 
-A faire par les autres membres (les fichiers contiennent des commentaires
+A faire par les autres membres, **sur la branche `etape5`** (elle contient
+tout `etape3` et la CI ; les fichiers contiennent des commentaires
 `TODO (camarade)` qui expliquent quoi faire) :
 
 - [ ] `models/note.py` : `to_symbol()` retourne `–`.
