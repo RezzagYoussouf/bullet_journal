@@ -1,6 +1,6 @@
 """Tests du point d'entree BulletJournal (niveau 1 du sujet)."""
 
-from datetime import date
+from datetime import date, time
 
 import pytest
 
@@ -10,18 +10,11 @@ from bullet_journal.exceptions import (
     InvalidEntryTypeError,
     InvalidStateTransitionError,
 )
-from bullet_journal.models.entry import Entry
+from bullet_journal.models.event import Event
+from bullet_journal.models.note import Note
 
 DAY = date(2026, 12, 5)
 NEXT_DAY = date(2026, 12, 6)
-
-
-class FakeNote(Entry):
-    """Entree qui n'est pas une tache (en attendant Note et Event)."""
-
-    def to_symbol(self) -> str:
-        """Retourne un symbole de test."""
-        return "–"
 
 
 @pytest.fixture
@@ -78,6 +71,48 @@ def test_same_name_tasks_are_distinct(journal):
     assert len(journal.daily_log(DAY).entries) == 2
 
 
+def test_add_note_goes_to_log_of_the_day(journal):
+    """add_note range la note dans le log du jour demande."""
+    note = journal.add_note("Idee", "detail", day=DAY)
+    assert isinstance(note, Note)
+    assert note.log_date == DAY
+    assert journal.daily_log(DAY).entries == [note]
+
+
+def test_add_note_today_by_default(journal):
+    """Sans date, la note va dans le log d'aujourd'hui."""
+    note = journal.add_note("Idee")
+    assert note.log_date == date.today()
+
+
+def test_add_event_with_date_and_time(journal):
+    """add_event transmet la date et l'heure de l'evenement."""
+    event = journal.add_event(
+        "RDV",
+        day=DAY,
+        event_date="2026-12-10",
+        event_time="14:30",
+    )
+    assert isinstance(event, Event)
+    assert event.event_date == date(2026, 12, 10)
+    assert event.event_time == time(14, 30)
+    assert journal.daily_log(DAY).entries == [event]
+
+
+def test_add_event_defaults(journal):
+    """Par defaut, la date de l'evenement est celle du log, sans heure."""
+    event = journal.add_event("RDV", day=DAY)
+    assert event.event_date == DAY
+    assert event.event_time is None
+
+
+def test_task_operation_on_event_raises(journal):
+    """Une operation de tache sur un evenement leve une erreur."""
+    event = journal.add_event("RDV", day=DAY)
+    with pytest.raises(InvalidEntryTypeError):
+        journal.complete_task(event.id)
+
+
 # --- Recherche par identifiant et suppression ---------------------------
 
 
@@ -128,7 +163,7 @@ def test_complete_abandoned_task_raises(journal):
 
 def test_task_operation_on_non_task_raises(journal):
     """Une operation de tache sur une note leve InvalidEntryTypeError."""
-    note = journal.add_entry(FakeNote("Idee", log_date=DAY))
+    note = journal.add_note("Idee", day=DAY)
     with pytest.raises(InvalidEntryTypeError):
         journal.complete_task(note.id)
 
@@ -139,7 +174,7 @@ def test_active_tasks_whole_journal(journal):
     todo = journal.add_task("a faire", day=DAY)
     done = journal.add_task("fini", day=DAY)
     done.complete()
-    journal.add_entry(FakeNote("note", log_date=DAY))
+    journal.add_note("note", day=DAY)
     assert journal.active_tasks() == [todo, later]
 
 
