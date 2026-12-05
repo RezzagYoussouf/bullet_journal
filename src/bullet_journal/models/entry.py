@@ -88,9 +88,16 @@ class Entry(ABC):
         """
         return ""
 
+    def display_name(self) -> str:
+        """Retourne le nom tel qu'il doit etre affiche.
+
+        Le nom brut par defaut ; ``Task`` le barre si elle est abandonnee.
+        """
+        return self.name
+
     def __str__(self) -> str:
         """Retourne l'affichage court de l'entree."""
-        text = f"{self.to_symbol()} {self.name}"
+        text = f"{self.to_symbol()} {self.display_name()}"
         if self.signifiers():
             text = f"{self.signifiers()} {text}"
         if self.description:

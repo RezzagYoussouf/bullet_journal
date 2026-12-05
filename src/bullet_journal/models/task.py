@@ -1,8 +1,21 @@
 """Classe Task : une tache du Bullet Journal."""
 
+import logging
+
 from bullet_journal.exceptions import InvalidStateTransitionError
 from bullet_journal.models.entry import Entry
 from bullet_journal.models.state import ACTIVE_STATES, TaskState
+
+# Caractere Unicode "long stroke overlay" : place apres chaque caractere,
+# il barre le texte dans un terminal sans dependre de Markdown ou de HTML.
+_STRIKE = "\u0336"
+
+logger = logging.getLogger(__name__)
+
+
+def strike(text: str) -> str:
+    """Retourne ``text`` barre avec le caractere Unicode U+0336."""
+    return "".join(char + _STRIKE for char in text)
 
 
 class Task(Entry):
@@ -26,6 +39,7 @@ class Task(Entry):
         self._state = TaskState.TODO
         self.priority = bool(priority)
         self.idea = bool(idea)
+        logger.debug("Tache creee : %r", self)
 
     @property
     def state(self) -> TaskState:
@@ -50,6 +64,12 @@ class Task(Entry):
             marks += "!"
         return marks
 
+    def display_name(self) -> str:
+        """Retourne le nom, barre si la tache est abandonnee."""
+        if self._state is TaskState.ABANDONED:
+            return strike(self.name)
+        return self.name
+
     def change_state(self, new_state: TaskState) -> None:
         """Fait passer la tache dans ``new_state`` si la transition existe.
 
@@ -65,11 +85,18 @@ class Task(Entry):
                 f"Etat attendu de type TaskState, recu {new_state!r}"
             )
         if not self._state.can_transition_to(new_state):
-            raise InvalidStateTransitionError(
+            message = (
                 f"Transition interdite pour {self.name!r} : "
                 f"{self._state.name} -> {new_state.name}"
             )
+            logger.error("%s (id=%s)", message, self.id)
+            raise InvalidStateTransitionError(message)
+        old_state = self._state
         self._state = new_state
+        logger.info(
+            "Tache %r (id=%s) : %s -> %s",
+            self.name, self.id, old_state.name, new_state.name,
+        )
 
     def reopen(self) -> None:
         """Remet la tache a faire."""

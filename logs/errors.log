@@ -1,0 +1,1 @@
+2026-12-05 13:48:24,972 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=c9982882-cb4d-462e-8dd1-90c3deafe7a0)

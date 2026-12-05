@@ -1,0 +1,8 @@
+2026-12-05 13:48:24,971 | DEBUG    | bullet_journal | Logs configures dans le dossier 'logs'
+2026-12-05 13:48:24,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='1557caeb-d9e3-4835-88df-a9f989b4b55a', name='Faire les courses', log_date='2026-12-05')
+2026-12-05 13:48:24,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='c9982882-cb4d-462e-8dd1-90c3deafe7a0', name='Rendre le projet Python', log_date='2026-12-15')
+2026-12-05 13:48:24,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='5a1eef4a-5575-45de-976e-545d0367a9e7', name='Apprendre Rust', log_date='2026-12-05')
+2026-12-05 13:48:24,972 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=c9982882-cb4d-462e-8dd1-90c3deafe7a0) : TODO -> SCHEDULED
+2026-12-05 13:48:24,972 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=c9982882-cb4d-462e-8dd1-90c3deafe7a0) : SCHEDULED -> COMPLETED
+2026-12-05 13:48:24,972 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=c9982882-cb4d-462e-8dd1-90c3deafe7a0)
+2026-12-05 13:48:24,973 | INFO     | bullet_journal.models.task | Tache 'Apprendre Rust' (id=5a1eef4a-5575-45de-976e-545d0367a9e7) : TODO -> ABANDONED
