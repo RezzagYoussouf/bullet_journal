@@ -13,6 +13,7 @@ from bullet_journal.exceptions import (
     InvalidStateTransitionError,
     PersistenceError,
 )
+from bullet_journal.journal import BulletJournal, DailyLog
 from bullet_journal.logging_config import setup_logging
 from bullet_journal.models import Entry, Event, Note, Task, TaskState
 
@@ -22,8 +23,10 @@ __version__ = "0.1.0"
 logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = [
+    "BulletJournal",
     "BulletJournalError",
     "CollectionNotFoundError",
+    "DailyLog",
     "DuplicateCollectionError",
     "EmptyNameError",
     "Entry",

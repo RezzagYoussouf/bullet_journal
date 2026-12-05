@@ -1,1 +1,2 @@
-2026-12-05 13:48:24,972 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=c9982882-cb4d-462e-8dd1-90c3deafe7a0)
+2026-12-05 14:36:04,772 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=5a61f6aa-ccbe-4858-9e20-3bc7a0aefeca)
+2026-12-05 14:36:04,773 | ERROR    | bullet_journal.journal.journal | Entree introuvable : id=identifiant-inconnu
