@@ -159,7 +159,7 @@ Affichage exemple : `* • Acheter des fournitures — preparer les fournitures`
 |---|---|---|---|---|---|
 | TODO | autorise | autorise | autorise | autorise | autorise |
 | COMPLETED | interdit | autorise | interdit | interdit | interdit |
-| MIGRATED | autorise | autorise | autorise | interdit | autorise |
+| MIGRATED | interdit | interdit | autorise | interdit | interdit |
 | SCHEDULED | autorise | autorise | autorise | autorise | autorise |
 | ABANDONED | interdit | interdit | interdit | interdit | autorise |
 
@@ -168,8 +168,9 @@ Affichage exemple : `* • Acheter des fournitures — preparer les fournitures`
 - Une tache terminee ne peut pas etre remise en attente ou migree : terminer
   est une finalisation historique.
 - Une tache abandonnee ne peut ni etre terminee, ni migree, ni planifiee.
-- Une tache migree peut etre terminee dans son nouveau log ou remise a faire,
-  mais pas planifiee directement puisqu'elle represente deja une migration.
+- Une tache migree est definitive : migrer cree une **copie** active dans
+  le log cible (c'est elle qui sera terminee ou abandonnee), et l'originale
+  garde le symbole `>` comme trace. Voir la section « Etape 6 ».
 - Une tache planifiee peut revenir a faire, etre terminee, migree ou abandonnee.
 
 ### Evenements et notes
@@ -406,9 +407,10 @@ docs/_build/
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
 | 4 | En cours | `DailyLog` et `BulletJournal` faits ; squelette de `MonthlyLog` pret |
 | 5 | En cours | Transitions faites ; test de la table complete a ecrire |
-| 6 a 7 | A faire | Voir le plan revise (section 5) |
+| 6 | En cours | Migration jour -> jour faite ; mois -> mois apres `MonthlyLog` |
+| 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
-| 9 | En continu | Couverture actuelle : 98 % |
+| 9 | En continu | Couverture actuelle : 95 % (squelettes inclus) |
 | 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -575,9 +577,44 @@ Lot B (MonthlyLog) :
 
 Migration et logs mensuels dans `BulletJournal` :
 
-- [ ] Migration jour -> jour et mois -> mois (la tache d'origine passe a
-  `>`, une copie active est creee dans le log cible).
+- [x] Migration jour -> jour (la tache d'origine passe a `>`, une copie
+  active est creee dans le log cible).
+- [ ] Migration mois -> mois (le service est pret, il manque
+  `MonthlyLog`).
+- [ ] Trois tests simples en bas de `tests/test_migration.py`.
 - [ ] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
+
+### Etape 6 : migration (branche `feature/migration`)
+
+Migrer une tache non terminee, c'est la reporter dans un log plus recent :
+
+1. une **copie** est creee dans le log cible : nouvel identifiant, etat
+   `TODO`, memes nom, description et signifiants, et
+   `copy.migrated_from == original.id` ;
+2. l'**originale** reste dans son log avec le symbole `>` ; l'etat
+   `MIGRATED` est definitif (voir la table des transitions).
+
+| Fonction | Role |
+|---|---|
+| `services.migration.migrate_task(task, to_day)` | Migre une tache, retourne la copie |
+| `services.migration.migrate_tasks(tasks, target_log, to_day)` | Migre un lot dans un log (tout ou rien) |
+| `BulletJournal.migrate_task(entry_id, to_day=None)` | Migre une tache du journal (vers aujourd'hui par defaut) |
+| `BulletJournal.migrate_day(from_day, to_day=None)` | Revue quotidienne : migre toutes les taches actives d'un jour |
+
+Erreurs : `InvalidEntryTypeError` (note ou evenement),
+`InvalidStateTransitionError` (tache terminee, abandonnee ou deja migree),
+`InvalidDateError` (date cible qui n'est pas posterieure).
+
+`migrate_tasks` accepte n'importe quel log ayant une methode `add()` : il
+servira tel quel a la migration de mois en mois avec `MonthlyLog`.
+
+```python
+journal = BulletJournal()
+pain = journal.add_task("Acheter du pain", day="2026-12-04")
+journal.migrate_day("2026-12-04", "2026-12-05")
+print(pain)                                   # > Acheter du pain
+print(journal.active_tasks("2026-12-05")[0])  # • Acheter du pain
+```
 
 ### Integration continue (avancee depuis l'etape 10)
 
@@ -604,4 +641,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 ## Prochaine etape
 
 Niveau 2 : `Note`, `Event`, `MonthlyLog` (en cours, voir la repartition
-ci-dessus), puis la migration et l'affichage console avec les symboles.
+ci-dessus), puis la migration de mois en mois et l'affichage console avec
+les symboles.

@@ -71,12 +71,16 @@ def test_abandoned_task_is_final(method):
     assert task.state is TaskState.ABANDONED
 
 
-def test_migrated_task_cannot_be_scheduled():
-    """Une tache migree ne peut pas etre planifiee directement."""
+@pytest.mark.parametrize(
+    "method", ["reopen", "complete", "schedule", "cancel"]
+)
+def test_migrated_task_is_final(method):
+    """Une tache migree est definitive : c'est sa copie qui continue."""
     task = Task("x")
     task.migrate()
     with pytest.raises(InvalidStateTransitionError):
-        task.schedule()
+        getattr(task, method)()
+    assert task.state is TaskState.MIGRATED
 
 
 def test_error_is_a_bullet_journal_error():
@@ -120,10 +124,9 @@ def test_is_active(state, active):
 
 
 def test_full_scenario():
-    """Planifiee, migree, rouverte puis terminee."""
+    """Planifiee, remise a faire puis terminee."""
     task = Task("Rendre le projet")
     task.schedule()
-    task.migrate()
     task.reopen()
     task.complete()
     assert task.state is TaskState.COMPLETED
