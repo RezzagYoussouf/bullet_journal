@@ -404,7 +404,7 @@ docs/_build/
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
-| 4 | En cours | `DailyLog` et `BulletJournal` faits ; `MonthlyLog` a faire |
+| 4 | En cours | `DailyLog` et `BulletJournal` faits ; squelette de `MonthlyLog` pret |
 | 5 | En cours | Transitions faites ; test de la table complete a ecrire |
 | 6 a 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
@@ -554,6 +554,31 @@ for task in journal.active_tasks():
     print(task)                # * • Seance de sport
 ```
 
+### Niveau 2 : repartition du travail
+
+Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
+Chaque lot se fait sur sa propre branche, avec une PR vers `etape5`.
+
+Lot A (Note, Event) :
+
+- [ ] `Note` et `Event` (voir etape 3 ci-dessus) et leurs tests.
+- [ ] `BulletJournal.add_note()` et `add_event()`, sur le modele de
+  `add_task()`, avec leurs tests.
+
+Lot B (MonthlyLog) :
+
+- [ ] `journal/monthly.py` : `MonthlyLog` (mois represente par son premier
+  jour, `contains_date()`, `add()`, `remove()`, `active_tasks()`).
+- [ ] Tests dans `tests/test_monthly_log.py`.
+- [ ] `environment.yml` (environnement Anaconda).
+- [ ] Test des 25 cases de la table des transitions (voir etape 5).
+
+Migration et logs mensuels dans `BulletJournal` :
+
+- [ ] Migration jour -> jour et mois -> mois (la tache d'origine passe a
+  `>`, une copie active est creee dans le log cible).
+- [ ] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
@@ -578,5 +603,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Terminer l'etape 3 (`Note`, `Event` et leurs tests) et le test de la table
-des transitions, puis etape 4 : `DailyLog`, `MonthlyLog` et `BulletJournal`.
+Niveau 2 : `Note`, `Event`, `MonthlyLog` (en cours, voir la repartition
+ci-dessus), puis la migration et l'affichage console avec les symboles.
