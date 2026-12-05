@@ -48,7 +48,7 @@ def test_add_wrong_type_raises():
 
 
 def test_remove_returns_entry():
-    """remove retire et retourne l'entree."""
+    """Retire et retourne l'entree."""
     log = DailyLog(DAY)
     task = Task("Suppression", log_date=DAY)
     log.add(task)
