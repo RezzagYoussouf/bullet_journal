@@ -283,8 +283,8 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 |---|---|---|---|---|
 | P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | En cours |
 | P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
-| P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | A faire |
-| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog` en revue |
+| P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog` fait |
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | A faire |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
@@ -404,7 +404,7 @@ docs/_build/
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
-| 4 | A faire | `DailyLog`, `MonthlyLog`, `BulletJournal` (apres l'etape 3) |
+| 4 | En cours | `DailyLog` et `BulletJournal` faits ; `MonthlyLog` a faire |
 | 5 | En cours | Transitions faites ; test de la table complete a ecrire |
 | 6 a 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
@@ -517,6 +517,41 @@ setup_logging("logs")          # cree logs/debug.log et logs/errors.log
 task = Task("Ranger")
 task.cancel()
 print(task)                    # • R̶a̶n̶g̶e̶r̶
+```
+
+### Etape 4 : DailyLog et BulletJournal (branches `feature/daily-log` et `feature/journal`)
+
+- `journal/daily.py` : `DailyLog` (realise par un autre membre) : `add()`
+  refuse une entree d'un autre jour et ignore les doublons, `remove()`,
+  `active_tasks()`.
+- `journal/journal.py` : `BulletJournal`, point d'entree de la
+  bibliotheque. Les logs journaliers sont ranges dans un dictionnaire
+  `date -> DailyLog`, crees au premier ajout.
+
+| Methode | Role | Exigence du sujet |
+|---|---|---|
+| `add_task(name, description, day=None, priority, idea)` | Cree une tache dans le log du jour | Ajouter une tache au journal du jour |
+| `add_entry(entry)` | Range n'importe quelle entree dans le log de sa date | Trois types d'entrees |
+| `complete_task(entry_id)` | Termine une tache | Marquer une tache comme terminee |
+| `remove_entry(entry_id)` | Supprime une entree et la retourne | Supprimer une tache |
+| `active_tasks(day=None)` | Taches a faire ou planifiees, tout le journal ou un jour | Afficher les taches en cours |
+| `get_entry(entry_id)`, `get_task(entry_id)` | Retrouve une entree par identifiant unique | Identifiant unique |
+| `daily_log(day=None)`, `daily_logs` | Acces aux logs journaliers | Daily Logs (niveau 2) |
+
+Erreurs : `EntryNotFoundError` (identifiant inconnu), `InvalidEntryTypeError`
+(operation de tache sur une note ou un evenement),
+`InvalidStateTransitionError` (par exemple terminer une tache abandonnee).
+Chaque action est tracee dans les logs.
+
+```python
+from bullet_journal import BulletJournal
+
+journal = BulletJournal()
+pain = journal.add_task("Acheter du pain", "boulangerie")
+journal.add_task("Seance de sport", priority=True)
+journal.complete_task(pain.id)
+for task in journal.active_tasks():
+    print(task)                # * • Seance de sport
 ```
 
 ### Integration continue (avancee depuis l'etape 10)

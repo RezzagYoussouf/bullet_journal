@@ -1,4 +1,4 @@
-"""Log journalier DailyLog (a implementer a l etape 4)."""
+"""Log journalier DailyLog : les entrees d'un jour donne."""
 
 from datetime import date
 

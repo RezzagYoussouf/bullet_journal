@@ -14,6 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bullet_journal import (  # noqa: E402
+    BulletJournal,
     BulletJournalError,
     Task,
     setup_logging,
@@ -70,11 +71,33 @@ def main() -> None:
     idee.cancel()
     print(idee)
 
+    print("\n=== Journal (niveau 1 du sujet) ===")
+    journal = BulletJournal()
+    pain = journal.add_task("Acheter du pain", "boulangerie")
+    sport = journal.add_task("Seance de sport", priority=True)
+    rappel = journal.add_task("Appeler le dentiste")
+    journal.add_task("Preparer la soutenance", day="2026-12-14")
+
+    journal.complete_task(pain.id)
+    journal.remove_entry(rappel.id)
+
+    print("Log du jour :")
+    for entry in journal.daily_log().entries:
+        print("  ", entry)
+    print("Taches en cours dans tout le journal :")
+    for task in journal.active_tasks():
+        print(f"   {task.log_date} {task}")
+
+    try:
+        journal.get_entry("identifiant-inconnu")
+    except BulletJournalError as error:
+        print(f"{type(error).__name__} : {error}")
+    assert sport.is_active
+
     print(f"\nLogs ecrits dans {LOG_DIR}")
 
-    # TODO etape 3 : ajouter des exemples de Note et Event quand ils
-    # seront implementes.
-    # TODO etape 4 : ajouter des exemples de DailyLog et BulletJournal.
+    # TODO : ajouter des exemples de Note et Event quand ils seront
+    # implementes, puis de MonthlyLog et de la migration.
 
 
 if __name__ == "__main__":
