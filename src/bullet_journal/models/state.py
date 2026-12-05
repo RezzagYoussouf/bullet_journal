@@ -27,7 +27,9 @@ _SYMBOLS = {
     TaskState.COMPLETED: "×",
     TaskState.MIGRATED: ">",
     TaskState.SCHEDULED: "<",
-    TaskState.ABANDONED: "~",
+    # Dans le Bullet Journal, une tache abandonnee garde sa puce et son nom
+    # est barre (voir Task.display_name) : il n'y a pas de symbole dedie.
+    TaskState.ABANDONED: "•",
 }
 
 # Table des transitions (README, section 2) : etat actuel -> etats permis.

@@ -16,11 +16,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bullet_journal import (  # noqa: E402
     BulletJournalError,
     Task,
+    setup_logging,
 )
+
+LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 
 
 def main() -> None:
     """Montre les fonctionnalites disponibles a ce stade du projet."""
+    setup_logging(LOG_DIR)
     print("=== Creation de taches ===")
     courses = Task("Faire les courses", "lait, pain, oeufs")
     projet = Task(
@@ -61,6 +65,12 @@ def main() -> None:
         projet.reopen()
     except BulletJournalError as error:
         print(f"{type(error).__name__} : {error}")
+
+    print("\n=== Tache abandonnee (nom barre) ===")
+    idee.cancel()
+    print(idee)
+
+    print(f"\nLogs ecrits dans {LOG_DIR}")
 
     # TODO etape 3 : ajouter des exemples de Note et Event quand ils
     # seront implementes.

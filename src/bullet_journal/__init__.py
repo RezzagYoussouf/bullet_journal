@@ -1,5 +1,7 @@
 """Bibliotheque Python pour gerer un Bullet Journal."""
 
+import logging
+
 from bullet_journal.exceptions import (
     BulletJournalError,
     CollectionNotFoundError,
@@ -11,9 +13,13 @@ from bullet_journal.exceptions import (
     InvalidStateTransitionError,
     PersistenceError,
 )
+from bullet_journal.logging_config import setup_logging
 from bullet_journal.models import Entry, Event, Note, Task, TaskState
 
 __version__ = "0.1.0"
+
+# Sans configuration, la bibliotheque reste silencieuse (bonne pratique).
+logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = [
     "BulletJournalError",
@@ -30,4 +36,5 @@ __all__ = [
     "PersistenceError",
     "Task",
     "TaskState",
+    "setup_logging",
 ]

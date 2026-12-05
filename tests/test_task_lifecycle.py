@@ -4,6 +4,7 @@ import pytest
 
 from bullet_journal.exceptions import (
     BulletJournalError,
+    InvalidEntryTypeError,
     InvalidStateTransitionError,
 )
 from bullet_journal.models import Task, TaskState
@@ -126,6 +127,21 @@ def test_full_scenario():
     task.reopen()
     task.complete()
     assert task.state is TaskState.COMPLETED
+
+
+def test_abandoned_task_name_is_struck():
+    """Une tache abandonnee garde sa puce et son nom est barre."""
+    task = Task("Ranger", "le bureau", priority=True)
+    task.cancel()
+    assert task.to_symbol() == "•"
+    assert task.display_name() == "R̶a̶n̶g̶e̶r̶"
+    assert str(task) == f"* • {task.display_name()} — le bureau"
+    assert task.name == "Ranger"
+
+
+def test_entry_type_error_is_a_transition_error():
+    """Migrer une note est aussi une transition d'etat interdite."""
+    assert issubclass(InvalidEntryTypeError, InvalidStateTransitionError)
 
 
 # --- Table complete des transitions ----------------------------------------

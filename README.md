@@ -147,7 +147,7 @@ classDiagram
 | Terminee | `×` |
 | Migree | `>` |
 | Planifiee | `<` |
-| Abandonnee | `~` (choix du projet, pas de symbole standard) |
+| Abandonnee | `•` et nom barre, par exemple `• A̶p̶p̶r̶e̶n̶d̶r̶e̶` (cahier des charges) |
 | Priorite | `*` |
 | Idee | `!` |
 
@@ -270,7 +270,33 @@ ainsi une famille facile a intercepter.
 | `CollectionNotFoundError` | Une collection demandee n'existe pas |
 | `PersistenceError` | Le fichier JSON ne peut pas etre lu ou ecrit |
 
-## 5. Plan de travail en 10 etapes
+## 5. Plan de travail
+
+### Plan revise (5 decembre 2026)
+
+Apres relecture du cahier des charges, le plan initial ci-dessous est
+reordonne selon les niveaux du sujet : **un niveau 1 propre et complet vaut
+mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
+(date la plus prudente du sujet), sous forme de depot GitHub **public**.
+
+| Priorite | Contenu | Niveau du sujet | Echeance | Statut |
+|---|---|---|---|---|
+| P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | En cours |
+| P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
+| P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | A faire |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog` en revue |
+| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | A faire |
+| P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
+| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
+| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
+| - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
+
+Changements par rapport au plan initial : le logging passe de l'etape 8 a
+la priorite 1 (exigence technique generale) ; `BulletJournal` devient
+prioritaire car il conditionne le niveau 1 ; Future Log, Index et
+Collections passent en dernier.
+
+### Plan initial en 10 etapes
 
 L'equipe comporte trois personnes. Chaque personne travaille sur une branche
 separee. Les parties communes sont de petites tailles et fusionnees via une
@@ -380,7 +406,9 @@ docs/_build/
 | 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
 | 4 | A faire | `DailyLog`, `MonthlyLog`, `BulletJournal` (apres l'etape 3) |
 | 5 | En cours | Transitions faites ; test de la table complete a ecrire |
-| 6 a 9 | A faire | Voir le plan de travail |
+| 6 a 7 | A faire | Voir le plan revise (section 5) |
+| 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
+| 9 | En continu | Couverture actuelle : 98 % |
 | 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -388,7 +416,8 @@ docs/_build/
 - `exceptions.py` : les 9 exceptions du tableau de la section 4, toutes
   heritees de `BulletJournalError`.
 - `models/state.py` : enumeration `TaskState`. Chaque etat expose son symbole
-  via `TaskState.X.symbol` (`•`, `×`, `>`, `<`, `~`).
+  via `TaskState.X.symbol` (`•`, `×`, `>`, `<` ; une tache abandonnee garde
+  `•` et son nom est barre).
 - `models/entry.py` : classe abstraite `Entry`.
   - identifiant `uuid4` ; l'egalite et le hachage reposent sur cet identifiant ;
   - nom obligatoire, nettoye des espaces, `EmptyNameError` sinon (aussi lors
@@ -460,6 +489,35 @@ A faire par les autres membres :
 
 - [ ] Test parametre des 25 cases de la table des transitions en bas de
   `tests/test_task_lifecycle.py` (modele fourni en commentaire).
+
+### Logging et symbole des taches abandonnees (branche `logging-symboles`)
+
+Mise en conformite avec le cahier des charges :
+
+- `logging_config.py` : `setup_logging(log_dir="logs")` cree deux fichiers,
+  `debug.log` (tous les messages) et `errors.log` (ERROR et CRITICAL
+  uniquement). La bibliotheque ne configure rien d'elle-meme (un
+  `NullHandler` la rend silencieuse) : c'est l'application qui appelle
+  `setup_logging()`.
+- `Task` trace sa creation (DEBUG), chaque changement d'etat (INFO) et
+  chaque transition interdite (ERROR).
+- Les fichiers de logs font partie du rendu : `*.log` n'est plus ignore et
+  `logs/` contient ceux produits par `examples/basic_usage.py`.
+- Une tache abandonnee garde la puce `•` et son nom est barre
+  (`Task.display_name()`, caractere Unicode U+0336).
+- `InvalidEntryTypeError` herite de `InvalidStateTransitionError` : le sujet
+  classe "migrer une note" parmi les transitions d'etat interdites.
+- Tests : `tests/test_logging.py` et nouveaux cas dans
+  `tests/test_task_lifecycle.py`.
+
+```python
+from bullet_journal import Task, setup_logging
+
+setup_logging("logs")          # cree logs/debug.log et logs/errors.log
+task = Task("Ranger")
+task.cancel()
+print(task)                    # • R̶a̶n̶g̶e̶r̶
+```
 
 ### Integration continue (avancee depuis l'etape 10)
 
