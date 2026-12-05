@@ -86,6 +86,15 @@ class BulletJournal:
         self.add_entry(task)
         return task
 
+    # TODO (camarade) : une fois Note et Event implementes, ajouter
+    #   - add_note(name, description="", day=None) -> Note
+    #   - add_event(name, description="", day=None, event_date=None,
+    #               event_time=None) -> Event
+    # sur le modele de add_task juste au-dessus (creer l'objet, appeler
+    # self.add_entry, le retourner), avec une docstring. Tests a ajouter
+    # dans tests/test_bullet_journal.py, puis remplacer FakeNote par
+    # la vraie classe Note dans ce fichier de tests.
+
     def get_entry(self, entry_id: str) -> Entry:
         """Retourne l'entree portant cet identifiant.
 
