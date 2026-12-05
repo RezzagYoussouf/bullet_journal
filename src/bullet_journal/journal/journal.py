@@ -1,7 +1,7 @@
 """Point d'entree BulletJournal : le journal et ses logs journaliers."""
 
 import logging
-from datetime import date
+from datetime import date, time
 
 from bullet_journal.exceptions import (
     EntryNotFoundError,
@@ -10,6 +10,8 @@ from bullet_journal.exceptions import (
 )
 from bullet_journal.journal.daily import DailyLog
 from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.event import Event
+from bullet_journal.models.note import Note
 from bullet_journal.models.task import Task
 from bullet_journal.services import migration
 
@@ -88,14 +90,39 @@ class BulletJournal:
         self.add_entry(task)
         return task
 
-    # TODO (camarade) : une fois Note et Event implementes, ajouter
-    #   - add_note(name, description="", day=None) -> Note
-    #   - add_event(name, description="", day=None, event_date=None,
-    #               event_time=None) -> Event
-    # sur le modele de add_task juste au-dessus (creer l'objet, appeler
-    # self.add_entry, le retourner), avec une docstring. Tests a ajouter
-    # dans tests/test_bullet_journal.py, puis remplacer FakeNote par
-    # la vraie classe Note dans ce fichier de tests.
+    def add_note(
+        self,
+        name: str,
+        description: str = "",
+        day: date | str | None = None,
+    ) -> Note:
+        """Cree une note dans le log du jour ``day`` et la retourne."""
+        note = Note(name, description, log_date=day)
+        self.add_entry(note)
+        return note
+
+    def add_event(
+        self,
+        name: str,
+        description: str = "",
+        day: date | str | None = None,
+        event_date: date | str | None = None,
+        event_time: time | str | None = None,
+    ) -> Event:
+        """Cree un evenement dans le log du jour ``day`` et le retourne.
+
+        ``event_date`` vaut par defaut la date du log ; ``event_time``
+        est facultative (objet ``time`` ou chaine ``HH:MM``).
+        """
+        event = Event(
+            name,
+            description,
+            log_date=day,
+            event_date=event_date,
+            event_time=event_time,
+        )
+        self.add_entry(event)
+        return event
 
     def get_entry(self, entry_id: str) -> Entry:
         """Retourne l'entree portant cet identifiant.
