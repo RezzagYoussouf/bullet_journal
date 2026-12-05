@@ -94,10 +94,25 @@ def main() -> None:
         print(f"{type(error).__name__} : {error}")
     assert sport.is_active
 
+    print("\n=== Migration (revue quotidienne) ===")
+    hier = BulletJournal()
+    lettre = hier.add_task("Poster la lettre", day="2026-12-04")
+    fini = hier.add_task("Rendre le TP", day="2026-12-04")
+    fini.complete()
+    hier.migrate_day("2026-12-04", "2026-12-05")
+    for log in hier.daily_logs:
+        print(f"Log du {log.date} :")
+        for entry in log.entries:
+            print("  ", entry)
+    try:
+        hier.migrate_task(lettre.id, "2026-12-06")
+    except BulletJournalError as error:
+        print(f"{type(error).__name__} : {error}")
+
     print(f"\nLogs ecrits dans {LOG_DIR}")
 
     # TODO : ajouter des exemples de Note et Event quand ils seront
-    # implementes, puis de MonthlyLog et de la migration.
+    # implementes, puis de MonthlyLog et de la migration mensuelle.
 
 
 if __name__ == "__main__":

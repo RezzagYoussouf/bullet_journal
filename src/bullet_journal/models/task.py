@@ -39,6 +39,9 @@ class Task(Entry):
         self._state = TaskState.TODO
         self.priority = bool(priority)
         self.idea = bool(idea)
+        # Identifiant de la tache d'origine si cette tache est la copie
+        # creee par une migration (voir services/migration.py).
+        self.migrated_from: str | None = None
         logger.debug("Tache creee : %r", self)
 
     @property
@@ -107,7 +110,12 @@ class Task(Entry):
         self.change_state(TaskState.COMPLETED)
 
     def migrate(self) -> None:
-        """Marque la tache comme migree vers un autre log."""
+        """Marque la tache comme migree vers un autre log.
+
+        Ne change que l'etat : pour migrer reellement une tache (copie
+        dans le log cible), utiliser ``services.migration.migrate_task``
+        ou ``BulletJournal.migrate_task``.
+        """
         self.change_state(TaskState.MIGRATED)
 
     def schedule(self) -> None:

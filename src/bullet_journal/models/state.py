@@ -37,12 +37,9 @@ _SYMBOLS = {
 ALLOWED_TRANSITIONS = {
     TaskState.TODO: frozenset(TaskState),
     TaskState.COMPLETED: frozenset({TaskState.COMPLETED}),
-    TaskState.MIGRATED: frozenset({
-        TaskState.TODO,
-        TaskState.COMPLETED,
-        TaskState.MIGRATED,
-        TaskState.ABANDONED,
-    }),
+    # Migrer = l'original garde ">" et une copie active part dans le log
+    # cible (services/migration.py) : l'original est donc definitif.
+    TaskState.MIGRATED: frozenset({TaskState.MIGRATED}),
     TaskState.SCHEDULED: frozenset(TaskState),
     TaskState.ABANDONED: frozenset({TaskState.ABANDONED}),
 }
