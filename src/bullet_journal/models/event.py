@@ -1,6 +1,9 @@
 """Classe Event : un evenement du Bullet Journal."""
 
-from bullet_journal.models.entry import Entry
+from datetime import date, time
+
+from bullet_journal.exceptions import InvalidDateError
+from bullet_journal.models.entry import Entry, to_date
 
 
 class Event(Entry):
@@ -16,18 +19,42 @@ class Event(Entry):
     ):
         """Cree un evenement."""
         super().__init__(name, description, log_date)
-        # TODO (camarade) : initialiser self.event_date et self.event_time.
-        #   - event_date : si None, prendre self.log_date. Sinon convertir
-        #     avec to_date() (from bullet_journal.models.entry import
-        #     to_date), qui leve deja InvalidDateError si besoin.
-        #   - event_time : facultatif (None autorise). Accepter un objet
-        #     datetime.time ou une chaine "HH:MM" (time.fromisoformat).
-        #     Tout autre valeur -> lever InvalidDateError.
-        #   Conseil : utiliser des proprietes (@property + setter) comme
-        #   pour log_date dans entry.py, pour valider aussi les
-        #   modifications apres creation.
+        self.event_date = event_date
+        self.event_time = event_time
+
+    @property
+    def event_date(self) -> date:
+        """Date de l'evenement (par defaut, la date du log)."""
+        return self._event_date
+
+    @event_date.setter
+    def event_date(self, value) -> None:
+        if value is None:
+            self._event_date = self.log_date
+        else:
+            self._event_date = to_date(value)
+
+    @property
+    def event_time(self) -> time | None:
+        """Heure facultative de l'evenement."""
+        return self._event_time
+
+    @event_time.setter
+    def event_time(self, value) -> None:
+        if value is None or isinstance(value, time):
+            self._event_time = value
+        elif isinstance(value, str):
+            try:
+                self._event_time = time.fromisoformat(value.strip())
+            except ValueError as exc:
+                raise InvalidDateError(
+                    f"Heure invalide : {value!r}"
+                ) from exc
+        else:
+            raise InvalidDateError(
+                f"Type d'heure non supporte : {type(value).__name__}"
+            )
 
     def to_symbol(self) -> str:
         """Retourne le symbole d'un evenement."""
-        # TODO (camarade) : retourner le cercle "○" (U+25CB).
-        raise NotImplementedError("TODO : retourner le symbole d'un evenement")
+        return "○"
