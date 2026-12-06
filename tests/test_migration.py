@@ -6,6 +6,7 @@ import pytest
 
 from bullet_journal import BulletJournal, DailyLog, Task, TaskState
 from bullet_journal.exceptions import (
+    EntryNotFoundError,
     InvalidDateError,
     InvalidEntryTypeError,
     InvalidStateTransitionError,
@@ -151,12 +152,28 @@ def test_journal_migrate_day_backwards_raises(journal):
         journal.migrate_day(NEXT_DAY, DAY)
 
 
-# --- A completer ----------------------------------------------------------
-# TODO (camarade) : ajouter ces trois tests (faciles, ~15 min) :
-#   - la copie garde les signifiants : migrer une tache priority=True et
-#     idea=True -> copy.priority et copy.idea sont vrais, et
-#     str(copy) commence par "*! •"
-#   - une tache planifiee (schedule()) peut etre migree et sa copie est
-#     a l'etat TODO
-#   - journal.migrate_task sur un identifiant inconnu leve
-#     EntryNotFoundError
+# --- Cas complementaires ---------------------------------------------
+
+
+def test_migration_keeps_signifiers():
+    """La copie garde les signifiants de l'originale."""
+    task = Task("Projet", log_date=DAY, priority=True, idea=True)
+    copy = migrate_task(task, NEXT_DAY)
+    assert copy.priority is True
+    assert copy.idea is True
+    assert str(copy).startswith("*! •")
+
+
+def test_migrate_scheduled_task():
+    """Une tache planifiee peut etre migree ; la copie est a faire."""
+    task = Task("Plus tard", log_date=DAY)
+    task.schedule()
+    copy = migrate_task(task, NEXT_DAY)
+    assert task.state is TaskState.MIGRATED
+    assert copy.state is TaskState.TODO
+
+
+def test_journal_migrate_unknown_task_raises(journal):
+    """Migrer un identifiant inconnu leve EntryNotFoundError."""
+    with pytest.raises(EntryNotFoundError):
+        journal.migrate_task("inconnu", NEXT_DAY)
