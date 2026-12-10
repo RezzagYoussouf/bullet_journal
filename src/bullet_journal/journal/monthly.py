@@ -42,11 +42,7 @@ class MonthlyLog:
 
     def contains_date(self, day: date) -> bool:
         """Indique si ``day`` tombe dans le mois de ce log."""
-        # Il faut comparer l'annee ET le mois : sinon decembre 2025
-        # serait accepte dans le log de decembre 2026.
-        same_year = day.year == self.month.year
-        same_month = day.month == self.month.month
-        return same_year and same_month
+        return day.month == self.month.month and day.year == self.month.year
 
     def add(self, entry: Entry) -> None:
         """Ajoute une entree au log (sans doublon).
@@ -62,10 +58,7 @@ class MonthlyLog:
 
         # Verification de la date : seule difference avec DailyLog.
         if not self.contains_date(entry.log_date):
-            raise InvalidDateError(
-                f"L'entree est datee du {entry.log_date}, le log est "
-                f"celui de {self.month.month:02d}/{self.month.year}."
-            )
+            raise InvalidDateError("Entrée hors du mois du log")
 
         # Pas de doublon : `in` compare avec __eq__ d'Entry, donc
         # deux entrees sont "egales" si elles ont le meme identifiant.
