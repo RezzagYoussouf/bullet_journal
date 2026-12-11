@@ -30,6 +30,11 @@ Services
 
 .. automodule:: bullet_journal.services.migration
 
+Sauvegarde
+----------
+
+.. automodule:: bullet_journal.persistence.json_storage
+
 Affichage
 ---------
 

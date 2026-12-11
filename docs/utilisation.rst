@@ -62,6 +62,19 @@ Migration
    journal.migrate_month("2026-12-01", "2027-01-01")
    print(loyer)                   # > Payer le loyer
 
+Sauvegarde JSON
+---------------
+
+.. code-block:: python
+
+   journal.save("mon_journal.json")
+   journal = BulletJournal.load("mon_journal.json")
+
+Tout est conserve : types d'entrees, identifiants, etats, signifiants,
+liens de migration, logs journaliers et mensuels. Le fichier est du JSON
+lisible (voir ``examples/journal_exemple.json``). Un fichier absent ou
+invalide leve :class:`~bullet_journal.exceptions.PersistenceError`.
+
 Gestion des erreurs
 -------------------
 

@@ -21,6 +21,7 @@ from bullet_journal import (  # noqa: E402
 )
 
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
+SAVE_FILE = Path(__file__).resolve().parent / "journal_exemple.json"
 
 
 def main() -> None:
@@ -119,6 +120,15 @@ def main() -> None:
     mois.complete_task(loyer.id)
     mois.migrate_month("2026-12-01", "2027-01-01")
     for log in mois.monthly_logs:
+        print(f"Log du mois {log.month:%m/%Y} :")
+        for entry in log.entries:
+            print("  ", entry)
+
+    print("\n=== Sauvegarde JSON (niveau 3) ===")
+    chemin = mois.save(SAVE_FILE)
+    recharge = BulletJournal.load(chemin)
+    print(f"Journal sauvegarde dans {chemin.name} puis recharge :")
+    for log in recharge.monthly_logs:
         print(f"Log du mois {log.month:%m/%Y} :")
         for entry in log.entries:
             print("  ", entry)

@@ -16,6 +16,7 @@ from bullet_journal.exceptions import (
 from bullet_journal.journal import BulletJournal, DailyLog
 from bullet_journal.logging_config import setup_logging
 from bullet_journal.models import Entry, Event, Note, Task, TaskState
+from bullet_journal.persistence import load_journal, save_journal
 
 __version__ = "0.1.0"
 
@@ -39,5 +40,7 @@ __all__ = [
     "PersistenceError",
     "Task",
     "TaskState",
+    "load_journal",
+    "save_journal",
     "setup_logging",
 ]

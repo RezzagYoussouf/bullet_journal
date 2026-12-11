@@ -1,0 +1,47 @@
+{
+  "format": "bullet_journal",
+  "version": 1,
+  "monthly_logs": {
+    "2026-12-01": [
+      {
+        "type": "task",
+        "id": "fbe17af8-61c0-4179-9033-b2b6eb0d561e",
+        "name": "Payer le loyer",
+        "description": "",
+        "created_at": "2026-12-11T15:28:36.504315",
+        "log_date": "2026-12-01",
+        "state": "completed",
+        "priority": true,
+        "idea": false,
+        "migrated_from": null
+      },
+      {
+        "type": "task",
+        "id": "adcaa4eb-20e9-48c5-81f7-646faeeed12c",
+        "name": "Reserver le train",
+        "description": "",
+        "created_at": "2026-12-11T15:28:36.504398",
+        "log_date": "2026-12-01",
+        "state": "migrated",
+        "priority": false,
+        "idea": false,
+        "migrated_from": null
+      }
+    ],
+    "2027-01-01": [
+      {
+        "type": "task",
+        "id": "0d1949a5-16f9-41f2-a8c3-788ad501781a",
+        "name": "Reserver le train",
+        "description": "",
+        "created_at": "2026-12-11T15:28:36.504495",
+        "log_date": "2027-01-01",
+        "state": "todo",
+        "priority": false,
+        "idea": false,
+        "migrated_from": "adcaa4eb-20e9-48c5-81f7-646faeeed12c"
+      }
+    ]
+  },
+  "daily_logs": {}
+}
