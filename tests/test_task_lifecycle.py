@@ -148,32 +148,57 @@ def test_entry_type_error_is_a_transition_error():
 
 
 # --- Table complete des transitions ----------------------------------------
-# TODO (camarade) : verifier les 25 combinaisons de la table du README
-# (section 2) avec un seul test parametre. Exemple de depart :
-#
-# ALLOWED = True
-# FORBIDDEN = False
-#
-# @pytest.mark.parametrize(
-#     "current, target, allowed",
-#     [
-#         (TaskState.TODO, TaskState.TODO, ALLOWED),
-#         (TaskState.TODO, TaskState.COMPLETED, ALLOWED),
-#         ...  # recopier les 25 cases de la table
-#         (TaskState.COMPLETED, TaskState.TODO, FORBIDDEN),
-#         ...
-#     ],
-# )
-# def test_transition_table(current, target, allowed):
-#     """Chaque case de la table du README est respectee."""
-#     task = make_task(current)
-#     if allowed:
-#         task.change_state(target)
-#         assert task.state is target
-#     else:
-#         with pytest.raises(InvalidStateTransitionError):
-#             task.change_state(target)
-#         assert task.state is current
-#
-# Remplir la liste a partir du README, PAS a partir de state.py : le but est
-# de verifier que le code respecte bien la specification.
+# Les 25 cases de la table du README (section 2), recopiees depuis le README
+# et PAS depuis state.py : le but est de verifier que le code respecte la
+# specification. Chaque ligne de la liste devient un test separe.
+
+ALLOWED = True
+FORBIDDEN = False
+
+
+@pytest.mark.parametrize(
+    "current, target, allowed",
+    [
+        # Ligne TODO du README
+        (TaskState.TODO, TaskState.TODO, ALLOWED),
+        (TaskState.TODO, TaskState.COMPLETED, ALLOWED),
+        (TaskState.TODO, TaskState.MIGRATED, ALLOWED),
+        (TaskState.TODO, TaskState.SCHEDULED, ALLOWED),
+        (TaskState.TODO, TaskState.ABANDONED, ALLOWED),
+        # Ligne COMPLETED du README
+        (TaskState.COMPLETED, TaskState.TODO, FORBIDDEN),
+        (TaskState.COMPLETED, TaskState.COMPLETED, ALLOWED),
+        (TaskState.COMPLETED, TaskState.MIGRATED, FORBIDDEN),
+        (TaskState.COMPLETED, TaskState.SCHEDULED, FORBIDDEN),
+        (TaskState.COMPLETED, TaskState.ABANDONED, FORBIDDEN),
+        # Ligne MIGRATED du README
+        (TaskState.MIGRATED, TaskState.TODO, FORBIDDEN),
+        (TaskState.MIGRATED, TaskState.COMPLETED, FORBIDDEN),
+        (TaskState.MIGRATED, TaskState.MIGRATED, ALLOWED),
+        (TaskState.MIGRATED, TaskState.SCHEDULED, FORBIDDEN),
+        (TaskState.MIGRATED, TaskState.ABANDONED, FORBIDDEN),
+        # Ligne SCHEDULED du README
+        (TaskState.SCHEDULED, TaskState.TODO, ALLOWED),
+        (TaskState.SCHEDULED, TaskState.COMPLETED, ALLOWED),
+        (TaskState.SCHEDULED, TaskState.MIGRATED, ALLOWED),
+        (TaskState.SCHEDULED, TaskState.SCHEDULED, ALLOWED),
+        (TaskState.SCHEDULED, TaskState.ABANDONED, ALLOWED),
+        # Ligne ABANDONED du README
+        (TaskState.ABANDONED, TaskState.TODO, FORBIDDEN),
+        (TaskState.ABANDONED, TaskState.COMPLETED, FORBIDDEN),
+        (TaskState.ABANDONED, TaskState.MIGRATED, FORBIDDEN),
+        (TaskState.ABANDONED, TaskState.SCHEDULED, FORBIDDEN),
+        (TaskState.ABANDONED, TaskState.ABANDONED, ALLOWED),
+    ],
+)
+def test_transition_table(current, target, allowed):
+    """Chaque case de la table du README est respectee."""
+    task = make_task(current)
+    if allowed:
+        task.change_state(target)
+        assert task.state is target
+    else:
+        with pytest.raises(InvalidStateTransitionError):
+            task.change_state(target)
+        # Une transition refusee ne doit pas changer l'etat.
+        assert task.state is current
