@@ -11,7 +11,7 @@ from bullet_journal.exceptions import (
 )
 from bullet_journal.journal.daily import DailyLog
 from bullet_journal.journal.monthly import MonthlyLog
-from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.event import Event
 from bullet_journal.models.note import Note
 from bullet_journal.models.task import Task
@@ -44,7 +44,7 @@ class BulletJournal:
         """Logs journaliers existants, du plus ancien au plus recent."""
         return [self._daily_logs[day] for day in sorted(self._daily_logs)]
 
-    def daily_log(self, day: date | str | None = None) -> DailyLog:
+    def daily_log(self, day: DateLike | None = None) -> DailyLog:
         """Retourne le log du jour ``day`` (aujourd'hui par defaut).
 
         Le log est cree s'il n'existe pas encore.
@@ -60,7 +60,7 @@ class BulletJournal:
         """Logs mensuels existants, du plus ancien au plus recent."""
         return [self._monthly_logs[m] for m in sorted(self._monthly_logs)]
 
-    def monthly_log(self, month: date | str | None = None) -> MonthlyLog:
+    def monthly_log(self, month: DateLike | None = None) -> MonthlyLog:
         """Retourne le log du mois de ``month`` (mois courant par defaut).
 
         ``month`` peut etre n'importe quel jour du mois. Le log est cree
@@ -113,7 +113,7 @@ class BulletJournal:
         self,
         name: str,
         description: str = "",
-        month: date | str | None = None,
+        month: DateLike | None = None,
         priority: bool = False,
         idea: bool = False,
     ) -> Task:
@@ -135,7 +135,7 @@ class BulletJournal:
         self,
         name: str,
         description: str = "",
-        day: date | str | None = None,
+        day: DateLike | None = None,
         priority: bool = False,
         idea: bool = False,
     ) -> Task:
@@ -158,7 +158,7 @@ class BulletJournal:
         self,
         name: str,
         description: str = "",
-        day: date | str | None = None,
+        day: DateLike | None = None,
     ) -> Note:
         """Cree une note dans le log du jour ``day`` et la retourne."""
         note = Note(name, description, log_date=day)
@@ -169,8 +169,8 @@ class BulletJournal:
         self,
         name: str,
         description: str = "",
-        day: date | str | None = None,
-        event_date: date | str | None = None,
+        day: DateLike | None = None,
+        event_date: DateLike | None = None,
         event_time: time | str | None = None,
     ) -> Event:
         """Cree un evenement dans le log du jour ``day`` et le retourne.
@@ -259,7 +259,7 @@ class BulletJournal:
     # --- Migration --------------------------------------------------------
 
     def migrate_task(
-        self, entry_id: str, to_day: date | str | None = None
+        self, entry_id: str, to_day: DateLike | None = None
     ) -> Task:
         """Migre une tache vers le log de ``to_day`` (aujourd'hui par defaut).
 
@@ -279,7 +279,7 @@ class BulletJournal:
         return self.add_entry(copy)
 
     def migrate_day(
-        self, from_day: date | str, to_day: date | str | None = None
+        self, from_day: DateLike, to_day: DateLike | None = None
     ) -> list[Task]:
         """Migre toutes les taches actives de ``from_day`` vers ``to_day``.
 
@@ -300,7 +300,7 @@ class BulletJournal:
         return migration.migrate_tasks(tasks, self.daily_log(to_day), to_day)
 
     def migrate_month(
-        self, from_month: date | str, to_month: date | str | None = None
+        self, from_month: DateLike, to_month: DateLike | None = None
     ) -> list[Task]:
         """Migre les taches actives du log mensuel ``from_month``.
 
@@ -323,7 +323,7 @@ class BulletJournal:
             tasks, self.monthly_log(to_month), to_month
         )
 
-    def active_tasks(self, day: date | str | None = None) -> list[Task]:
+    def active_tasks(self, day: DateLike | None = None) -> list[Task]:
         """Retourne les taches en cours (a faire ou planifiees).
 
         Sans ``day``, parcourt tout le journal (logs mensuels compris)
@@ -339,7 +339,7 @@ class BulletJournal:
         return sorted(tasks, key=lambda task: task.log_date)
 
 
-def month_start(value: date | str | None = None) -> date:
+def month_start(value: DateLike | None = None) -> date:
     """Retourne le premier jour du mois de ``value`` (mois courant si None).
 
     Raises:

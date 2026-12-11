@@ -1,0 +1,43 @@
+Reference de l'API
+==================
+
+Generee automatiquement a partir des docstrings du code.
+
+Journal
+-------
+
+.. automodule:: bullet_journal.journal.journal
+
+.. automodule:: bullet_journal.journal.daily
+
+.. automodule:: bullet_journal.journal.monthly
+
+Entrees
+-------
+
+.. automodule:: bullet_journal.models.entry
+
+.. automodule:: bullet_journal.models.task
+
+.. automodule:: bullet_journal.models.event
+
+.. automodule:: bullet_journal.models.note
+
+.. automodule:: bullet_journal.models.state
+
+Services
+--------
+
+.. automodule:: bullet_journal.services.migration
+
+Affichage
+---------
+
+.. automodule:: bullet_journal.rendering.console
+
+Exceptions et journalisation
+----------------------------
+
+.. automodule:: bullet_journal.exceptions
+
+.. automodule:: bullet_journal.logging_config

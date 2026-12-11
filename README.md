@@ -4,9 +4,74 @@ Bibliotheque Python sans interface graphique pour gerer les entrees d'un Bullet
 Journal, leur organisation et leur cycle de vie. Le projet vise d'abord le
 niveau 1 complet et propre, puis les niveaux 2 et 3.
 
-Ce README presente d'abord le **modele objet**, les transitions, l'arborescence,
-les exceptions et le plan de travail demandes a l'etape 1. Le code sera ajoute
-aux etapes suivantes.
+## Installation
+
+Avec Anaconda (environnement du projet) :
+
+```powershell
+conda env create -f environment.yml
+conda activate bullet_journal
+pip install -e .
+```
+
+Ou avec `pip` seulement (Python 3.10 ou plus) :
+
+```powershell
+pip install -r requirements.txt
+pip install -e .
+```
+
+Verifier l'installation : `python -m pytest`, puis lancer l'exemple
+complet `python examples/basic_usage.py`.
+
+## Utilisation
+
+```python
+from bullet_journal import BulletJournal, BulletJournalError, setup_logging
+
+setup_logging("logs")          # logs/debug.log et logs/errors.log
+journal = BulletJournal()
+
+# Niveau 1 : le journal du jour
+pain = journal.add_task("Acheter du pain", "boulangerie")
+journal.add_task("Seance de sport", priority=True)
+journal.add_event("Cours de Python", event_time="14:00")
+journal.add_note("Penser a reserver la salle")
+journal.complete_task(pain.id)
+for task in journal.active_tasks():
+    print(task)                # * • Seance de sport
+
+# Niveau 2 : logs mensuels et migration
+journal.migrate_day("2026-12-10", "2026-12-11")
+loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
+journal.migrate_month("2026-12-01", "2027-01-01")
+print(loyer)                   # > Payer le loyer
+
+# Toutes les erreurs heritent de BulletJournalError
+try:
+    journal.complete_task("identifiant-inconnu")
+except BulletJournalError as error:
+    print(error)
+```
+
+Les entrees sont designees par leur identifiant unique (`entry.id`) : deux
+taches peuvent porter le meme nom.
+
+## Documentation
+
+La documentation Sphinx (installation, concepts, reference de l'API tiree
+des docstrings) se genere avec :
+
+```powershell
+python -m sphinx -b html docs docs/_build/html
+```
+
+puis ouvrir `docs/_build/html/index.html`.
+
+---
+
+La suite de ce README presente le **modele objet**, les transitions,
+l'arborescence, les exceptions, le plan de travail et l'avancement du projet.
 
 ## 1. Modele objet
 
@@ -286,8 +351,8 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
 | P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
 | P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait, sauf affichage console (en cours) |
-| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | `environment.yml` fait |
-| P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
+| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
+| P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
 | P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
@@ -411,7 +476,7 @@ docs/_build/
 | 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging fait ; affichage console en cours ; JSON et Markdown a faire |
 | 9 | En continu | 191 tests, couverture actuelle : 99 % (squelettes inclus) |
-| 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
+| 10 | En cours | CI, Sphinx, installation et utilisation faits ; verification finale a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
 
@@ -649,9 +714,20 @@ print(journal.monthly_log("2027-01-01").entries[0])   # • Payer le loyer
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
-avec Python 3.10 et 3.12 : installation de `requirements.txt`, `flake8`, puis
-`pytest` avec la couverture. Une PR ne doit etre fusionnee que si la CI est
-verte.
+avec Python 3.10 et 3.12 : installation de `requirements.txt`, `flake8`,
+`pytest` avec la couverture, puis construction de la documentation Sphinx
+(un avertissement fait echouer la CI, par exemple une docstring mal
+formee). Une PR ne doit etre fusionnee que si la CI est verte.
+
+### Documentation Sphinx et annotations de type
+
+- `docs/` : `conf.py` (autodoc, napoleon pour les sections `Raises:`,
+  viewcode), `utilisation.rst`, `concepts.rst` (symboles, table des
+  transitions, migration) et `api.rst` (reference generee depuis les
+  docstrings).
+- Toutes les fonctions publiques sont annotees. L'alias
+  `DateLike = date | datetime | str` (dans `models/entry.py`) designe
+  toute valeur acceptee comme date.
 
 ### Lancer les tests
 
@@ -670,6 +746,6 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Niveau 2 : terminer l'affichage console (camarades). Ensuite, exigences
-techniques : documentation Sphinx et section installation et utilisation
-du README ; puis niveau 3 si le temps le permet (JSON, recherche).
+Terminer l'affichage console (camarades), puis PR `etape5` vers `main`
+pour le niveau 2. Ensuite, s'il reste du temps avant le gel du 14 :
+niveau 3 (sauvegarde JSON, recherche) et verification finale du rendu.
