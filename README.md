@@ -282,11 +282,11 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 
 | Priorite | Contenu | Niveau du sujet | Echeance | Statut |
 |---|---|---|---|---|
-| P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | En cours |
+| P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | Fait |
 | P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
 | P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
-| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog` fait |
-| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | A faire |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog`, `MonthlyLog`, migration jour/jour faits |
+| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | `environment.yml` fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
 | P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
@@ -404,13 +404,13 @@ docs/_build/
 |---|---|---|
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
-| 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
-| 4 | En cours | `DailyLog` et `BulletJournal` faits ; squelette de `MonthlyLog` pret |
-| 5 | En cours | Transitions faites ; test de la table complete a ecrire |
+| 3 | Fait | `Task`, `Note`, `Event` et leurs tests |
+| 4 | En cours | `DailyLog`, `MonthlyLog` et `BulletJournal` faits ; logs mensuels a brancher dans `BulletJournal` |
+| 5 | Fait | Transitions et test des 25 cases de la table |
 | 6 | En cours | Migration jour -> jour faite ; mois -> mois apres `MonthlyLog` |
 | 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
-| 9 | En continu | Couverture actuelle : 95 % (squelettes inclus) |
+| 9 | En continu | 170 tests, couverture actuelle : 100 % |
 | 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -449,11 +449,11 @@ A faire par les autres membres, **sur la branche `etape5`** (elle contient
 tout `etape3` et la CI ; les fichiers contiennent des commentaires
 `TODO (camarade)` qui expliquent quoi faire) :
 
-- [ ] `models/note.py` : `to_symbol()` retourne `–`.
-- [ ] `models/event.py` : attributs `event_date` (par defaut la date du log)
+- [x] `models/note.py` : `to_symbol()` retourne `–`.
+- [x] `models/event.py` : attributs `event_date` (par defaut la date du log)
   et `event_time` (facultatif, `time` ou `"HH:MM"`), `to_symbol()` retourne
   `○`.
-- [ ] Tests de `Note` et `Event` en bas de `tests/test_models.py`.
+- [x] Tests de `Note` et `Event` en bas de `tests/test_models.py`.
 
 ### Etape 5 : cycle de vie des taches (branche `etape5`)
 
@@ -489,7 +489,7 @@ task.reopen()        # InvalidStateTransitionError : COMPLETED -> TODO
 
 A faire par les autres membres :
 
-- [ ] Test parametre des 25 cases de la table des transitions en bas de
+- [x] Test parametre des 25 cases de la table des transitions en bas de
   `tests/test_task_lifecycle.py` (modele fourni en commentaire).
 
 ### Logging et symbole des taches abandonnees (branche `logging-symboles`)
@@ -563,25 +563,25 @@ Chaque lot se fait sur sa propre branche, avec une PR vers `etape5`.
 
 Lot A (Note, Event) :
 
-- [ ] `Note` et `Event` (voir etape 3 ci-dessus) et leurs tests.
-- [ ] `BulletJournal.add_note()` et `add_event()`, sur le modele de
+- [x] `Note` et `Event` (voir etape 3 ci-dessus) et leurs tests.
+- [x] `BulletJournal.add_note()` et `add_event()`, sur le modele de
   `add_task()`, avec leurs tests.
 
 Lot B (MonthlyLog) :
 
-- [ ] `journal/monthly.py` : `MonthlyLog` (mois represente par son premier
+- [x] `journal/monthly.py` : `MonthlyLog` (mois represente par son premier
   jour, `contains_date()`, `add()`, `remove()`, `active_tasks()`).
-- [ ] Tests dans `tests/test_monthly_log.py`.
-- [ ] `environment.yml` (environnement Anaconda).
-- [ ] Test des 25 cases de la table des transitions (voir etape 5).
+- [x] Tests dans `tests/test_monthly_log.py`.
+- [x] `environment.yml` (environnement Anaconda).
+- [x] Test des 25 cases de la table des transitions (voir etape 5).
 
 Migration et logs mensuels dans `BulletJournal` :
 
 - [x] Migration jour -> jour (la tache d'origine passe a `>`, une copie
   active est creee dans le log cible).
-- [ ] Migration mois -> mois (le service est pret, il manque
-  `MonthlyLog`).
-- [ ] Trois tests simples en bas de `tests/test_migration.py`.
+- [ ] Migration mois -> mois (le service et `MonthlyLog` sont prets, reste
+  l'integration dans `BulletJournal`).
+- [x] Trois tests simples en bas de `tests/test_migration.py`.
 - [ ] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
 
 ### Etape 6 : migration (branche `feature/migration`)
@@ -640,6 +640,7 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Niveau 2 : `Note`, `Event`, `MonthlyLog` (en cours, voir la repartition
-ci-dessus), puis la migration de mois en mois et l'affichage console avec
-les symboles.
+Le niveau 1 est complet et fusionne dans `main`. Suite du niveau 2 :
+brancher `MonthlyLog` dans `BulletJournal`, migration de mois en mois et
+affichage console avec les symboles ; puis documentation Sphinx et section
+installation et utilisation du README.
