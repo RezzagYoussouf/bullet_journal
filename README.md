@@ -285,7 +285,7 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | Fait |
 | P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
 | P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
-| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog`, `MonthlyLog`, migration jour/jour faits |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait, sauf affichage console (en cours) |
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | `environment.yml` fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
@@ -405,12 +405,12 @@ docs/_build/
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
 | 3 | Fait | `Task`, `Note`, `Event` et leurs tests |
-| 4 | En cours | `DailyLog`, `MonthlyLog` et `BulletJournal` faits ; logs mensuels a brancher dans `BulletJournal` |
+| 4 | Fait | `DailyLog`, `MonthlyLog`, `BulletJournal` (logs journaliers et mensuels) |
 | 5 | Fait | Transitions et test des 25 cases de la table |
-| 6 | En cours | Migration jour -> jour faite ; mois -> mois apres `MonthlyLog` |
+| 6 | Fait | Migration jour -> jour et mois -> mois |
 | 7 | A faire | Voir le plan revise (section 5) |
-| 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
-| 9 | En continu | 170 tests, couverture actuelle : 100 % |
+| 8 | En cours | Logging fait ; affichage console en cours ; JSON et Markdown a faire |
+| 9 | En continu | 191 tests, couverture actuelle : 99 % (squelettes inclus) |
 | 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -579,10 +579,16 @@ Migration et logs mensuels dans `BulletJournal` :
 
 - [x] Migration jour -> jour (la tache d'origine passe a `>`, une copie
   active est creee dans le log cible).
-- [ ] Migration mois -> mois (le service et `MonthlyLog` sont prets, reste
-  l'integration dans `BulletJournal`).
+- [x] Migration mois -> mois : `BulletJournal.migrate_month()`.
 - [x] Trois tests simples en bas de `tests/test_migration.py`.
-- [ ] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
+- [x] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
+
+Affichage console (`rendering/console.py`) :
+
+- [x] `render_legend()` et `render_entries()` (modeles).
+- [ ] `render_daily_log()`, `render_monthly_log()`, `render_journal()`.
+- [ ] Tests en bas de `tests/test_console.py`.
+- [ ] Section « Affichage console » dans `examples/basic_usage.py`.
 
 ### Etape 6 : migration (branche `feature/migration`)
 
@@ -616,6 +622,30 @@ print(pain)                                   # > Acheter du pain
 print(journal.active_tasks("2026-12-05")[0])  # • Acheter du pain
 ```
 
+### Logs mensuels dans BulletJournal (branche `feature/monthly-journal`)
+
+Une entree est rangee soit dans un log journalier, soit dans un log
+mensuel. Les logs mensuels sont indexes par le premier jour du mois.
+
+| Methode | Role |
+|---|---|
+| `monthly_log(month=None)`, `monthly_logs` | Acces aux logs mensuels (mois courant par defaut) |
+| `add_monthly_task(name, ..., month=None)` | Cree une tache du mois, datee du 1er |
+| `add_monthly_entry(entry)` | Range n'importe quelle entree dans le log de son mois |
+| `migrate_month(from_month, to_month=None)` | Revue mensuelle : migre les taches actives vers le mois suivant |
+
+`get_entry`, `remove_entry`, `complete_task`, `migrate_task` et
+`active_tasks()` fonctionnent aussi sur les entrees mensuelles. Une tache
+mensuelle peut etre migree vers un jour precis avec `migrate_task`.
+
+```python
+journal = BulletJournal()
+loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
+journal.migrate_month("2026-12-01", "2027-01-01")
+print(loyer)                                          # > Payer le loyer
+print(journal.monthly_log("2027-01-01").entries[0])   # • Payer le loyer
+```
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
@@ -640,7 +670,6 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Le niveau 1 est complet et fusionne dans `main`. Suite du niveau 2 :
-brancher `MonthlyLog` dans `BulletJournal`, migration de mois en mois et
-affichage console avec les symboles ; puis documentation Sphinx et section
-installation et utilisation du README.
+Niveau 2 : terminer l'affichage console (camarades). Ensuite, exigences
+techniques : documentation Sphinx et section installation et utilisation
+du README ; puis niveau 3 si le temps le permet (JSON, recherche).
