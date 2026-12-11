@@ -81,9 +81,25 @@ class Entry(ABC):
         self.name = self._name
         self.log_date = self._log_date
 
+    def signifiers(self) -> str:
+        """Retourne les signifiants affiches avant le symbole.
+
+        Vide par defaut ; ``Task`` le redefinit pour ``*`` et ``!``.
+        """
+        return ""
+
+    def display_name(self) -> str:
+        """Retourne le nom tel qu'il doit etre affiche.
+
+        Le nom brut par defaut ; ``Task`` le barre si elle est abandonnee.
+        """
+        return self.name
+
     def __str__(self) -> str:
         """Retourne l'affichage court de l'entree."""
-        text = f"{self.to_symbol()} {self.name}"
+        text = f"{self.to_symbol()} {self.display_name()}"
+        if self.signifiers():
+            text = f"{self.signifiers()} {text}"
         if self.description:
             text += f" — {self.description}"
         return text

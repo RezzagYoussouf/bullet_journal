@@ -1,0 +1,18 @@
+# Environnement Anaconda du projet (exige par le sujet).
+# Creation :   conda env create -f environment.yml
+# Activation : conda activate bullet_journal
+# Verification : python -m pytest -p no:flask -q
+name: bullet_journal
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - pytest
+      - pytest-cov
+      - flake8
+      - flake8-docstrings
+      - sphinx
+      - build
+      - twine

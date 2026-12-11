@@ -21,8 +21,12 @@ class InvalidStateTransitionError(BulletJournalError):
     """Une tache tente une transition d'etat interdite."""
 
 
-class InvalidEntryTypeError(BulletJournalError):
-    """Une operation propre aux taches est appelee sur un autre type."""
+class InvalidEntryTypeError(InvalidStateTransitionError):
+    """Une operation propre aux taches est appelee sur un autre type.
+
+    Herite de ``InvalidStateTransitionError`` : le cahier des charges
+    classe "migrer une note" parmi les transitions d'etat interdites.
+    """
 
 
 class DuplicateCollectionError(BulletJournalError):

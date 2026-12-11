@@ -147,7 +147,7 @@ classDiagram
 | Terminee | `×` |
 | Migree | `>` |
 | Planifiee | `<` |
-| Abandonnee | `~` (choix du projet, pas de symbole standard) |
+| Abandonnee | `•` et nom barre, par exemple `• A̶p̶p̶r̶e̶n̶d̶r̶e̶` (cahier des charges) |
 | Priorite | `*` |
 | Idee | `!` |
 
@@ -159,7 +159,7 @@ Affichage exemple : `* • Acheter des fournitures — preparer les fournitures`
 |---|---|---|---|---|---|
 | TODO | autorise | autorise | autorise | autorise | autorise |
 | COMPLETED | interdit | autorise | interdit | interdit | interdit |
-| MIGRATED | autorise | autorise | autorise | interdit | autorise |
+| MIGRATED | interdit | interdit | autorise | interdit | interdit |
 | SCHEDULED | autorise | autorise | autorise | autorise | autorise |
 | ABANDONED | interdit | interdit | interdit | interdit | autorise |
 
@@ -168,8 +168,9 @@ Affichage exemple : `* • Acheter des fournitures — preparer les fournitures`
 - Une tache terminee ne peut pas etre remise en attente ou migree : terminer
   est une finalisation historique.
 - Une tache abandonnee ne peut ni etre terminee, ni migree, ni planifiee.
-- Une tache migree peut etre terminee dans son nouveau log ou remise a faire,
-  mais pas planifiee directement puisqu'elle represente deja une migration.
+- Une tache migree est definitive : migrer cree une **copie** active dans
+  le log cible (c'est elle qui sera terminee ou abandonnee), et l'originale
+  garde le symbole `>` comme trace. Voir la section « Etape 6 ».
 - Une tache planifiee peut revenir a faire, etre terminee, migree ou abandonnee.
 
 ### Evenements et notes
@@ -186,8 +187,10 @@ Les evenements et les notes n'ont pas de `TaskState` :
 | Abandonner | interdit : le contexte n'a pas de sens | interdit |
 | Terminer | interdit : un evenement n'est pas execute | interdit |
 
-Une tentative de migration d'une note ou d'un evenement doit lever
-`InvalidStateTransitionError`.
+Une tentative de migration (ou toute autre operation propre aux taches) sur
+une note ou un evenement doit lever `InvalidEntryTypeError`.
+`InvalidStateTransitionError` est reserve aux transitions interdites entre
+deux etats d'une tache.
 
 ## 3. Arborescence complete prevue
 
@@ -268,7 +271,33 @@ ainsi une famille facile a intercepter.
 | `CollectionNotFoundError` | Une collection demandee n'existe pas |
 | `PersistenceError` | Le fichier JSON ne peut pas etre lu ou ecrit |
 
-## 5. Plan de travail en 10 etapes
+## 5. Plan de travail
+
+### Plan revise (5 decembre 2026)
+
+Apres relecture du cahier des charges, le plan initial ci-dessous est
+reordonne selon les niveaux du sujet : **un niveau 1 propre et complet vaut
+mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
+(date la plus prudente du sujet), sous forme de depot GitHub **public**.
+
+| Priorite | Contenu | Niveau du sujet | Echeance | Statut |
+|---|---|---|---|---|
+| P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | En cours |
+| P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
+| P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | `DailyLog` fait |
+| P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | A faire |
+| P3 | Documentation Sphinx | Livrable | 12 dec. | A faire |
+| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
+| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
+| - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
+
+Changements par rapport au plan initial : le logging passe de l'etape 8 a
+la priorite 1 (exigence technique generale) ; `BulletJournal` devient
+prioritaire car il conditionne le niveau 1 ; Future Log, Index et
+Collections passent en dernier.
+
+### Plan initial en 10 etapes
 
 L'equipe comporte trois personnes. Chaque personne travaille sur une branche
 separee. Les parties communes sont de petites tailles et fusionnees via une
@@ -375,15 +404,22 @@ docs/_build/
 |---|---|---|
 | 1 | Fait | README, modele objet, arborescence, plan de travail |
 | 2 | Fait | Configuration (`pyproject.toml`, `requirements.txt`, `.gitignore`), exceptions, `Entry`, `TaskState`, tests |
-| 3 | A faire | `Task`, `Event`, `Note` |
-| 4 a 10 | A faire | Voir le plan de travail |
+| 3 | En cours | `Task` fait ; `Note` et `Event` a completer (voir ci-dessous) |
+| 4 | En cours | `DailyLog` et `BulletJournal` faits ; squelette de `MonthlyLog` pret |
+| 5 | En cours | Transitions faites ; test de la table complete a ecrire |
+| 6 | En cours | Migration jour -> jour faite ; mois -> mois apres `MonthlyLog` |
+| 7 | A faire | Voir le plan revise (section 5) |
+| 8 | En cours | Logging fait (avance) ; JSON et Markdown a faire |
+| 9 | En continu | Couverture actuelle : 95 % (squelettes inclus) |
+| 10 | En cours | CI GitHub Actions en place (avancee) ; Sphinx et README final a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
 
 - `exceptions.py` : les 9 exceptions du tableau de la section 4, toutes
   heritees de `BulletJournalError`.
 - `models/state.py` : enumeration `TaskState`. Chaque etat expose son symbole
-  via `TaskState.X.symbol` (`•`, `×`, `>`, `<`, `~`).
+  via `TaskState.X.symbol` (`•`, `×`, `>`, `<` ; une tache abandonnee garde
+  `•` et son nom est barre).
 - `models/entry.py` : classe abstraite `Entry`.
   - identifiant `uuid4` ; l'egalite et le hachage reposent sur cet identifiant ;
   - nom obligatoire, nettoye des espaces, `EmptyNameError` sinon (aussi lors
@@ -397,6 +433,195 @@ docs/_build/
   (couverture 100 %).
 - `.flake8` : configuration du controle de style ; les modules encore vides
   ont une docstring indiquant l'etape ou ils seront implementes.
+
+### Etape 3 : types d'entrees (branche `etape3`, poursuivie sur `etape5`)
+
+Fait :
+
+- `models/task.py` : classe `Task`. Etat initial `TODO`, etat en lecture
+  seule (il ne changera que via `change_state()` a l'etape 5), signifiants
+  `priority` (`*`) et `idea` (`!`), symbole selon l'etat.
+  Affichage : `* • Acheter des fournitures — preparer la rentree`.
+- `models/entry.py` : ajout de `signifiers()`, utilise par `__str__`.
+- Tests de `Task` dans `tests/test_models.py`.
+
+A faire par les autres membres, **sur la branche `etape5`** (elle contient
+tout `etape3` et la CI ; les fichiers contiennent des commentaires
+`TODO (camarade)` qui expliquent quoi faire) :
+
+- [ ] `models/note.py` : `to_symbol()` retourne `–`.
+- [ ] `models/event.py` : attributs `event_date` (par defaut la date du log)
+  et `event_time` (facultatif, `time` ou `"HH:MM"`), `to_symbol()` retourne
+  `○`.
+- [ ] Tests de `Note` et `Event` en bas de `tests/test_models.py`.
+
+### Etape 5 : cycle de vie des taches (branche `etape5`)
+
+L'etape 5 est traitee avant l'etape 4 : elle ne concerne que `Task` et peut
+avancer pendant que `Note` et `Event` sont completes.
+
+Fait :
+
+- `models/state.py` : table `ALLOWED_TRANSITIONS` (section 2 du README),
+  methode `TaskState.can_transition_to()`, ensemble `ACTIVE_STATES`.
+- `models/task.py` :
+  - `change_state(new_state)` : seule methode qui modifie l'etat ; leve
+    `InvalidStateTransitionError` si la transition est interdite et
+    `TypeError` si l'argument n'est pas un `TaskState` ;
+  - raccourcis `complete()`, `migrate()`, `schedule()`, `cancel()` et
+    `reopen()` (retour a `TODO`), qui passent tous par `change_state()` ;
+  - propriete `is_active` : vraie pour une tache a faire ou planifiee.
+- Rester dans le meme etat (par exemple appeler `complete()` deux fois) est
+  permis et sans effet, conformement a la table.
+- `tests/test_task_lifecycle.py` : raccourcis, etats finaux, cas d'erreur,
+  scenario complet.
+
+Exemple :
+
+```python
+from bullet_journal import Task
+
+task = Task("Rendre le projet", priority=True)
+task.schedule()      # * < Rendre le projet
+task.complete()      # * × Rendre le projet
+task.reopen()        # InvalidStateTransitionError : COMPLETED -> TODO
+```
+
+A faire par les autres membres :
+
+- [ ] Test parametre des 25 cases de la table des transitions en bas de
+  `tests/test_task_lifecycle.py` (modele fourni en commentaire).
+
+### Logging et symbole des taches abandonnees (branche `logging-symboles`)
+
+Mise en conformite avec le cahier des charges :
+
+- `logging_config.py` : `setup_logging(log_dir="logs")` cree deux fichiers,
+  `debug.log` (tous les messages) et `errors.log` (ERROR et CRITICAL
+  uniquement). La bibliotheque ne configure rien d'elle-meme (un
+  `NullHandler` la rend silencieuse) : c'est l'application qui appelle
+  `setup_logging()`.
+- `Task` trace sa creation (DEBUG), chaque changement d'etat (INFO) et
+  chaque transition interdite (ERROR).
+- Les fichiers de logs font partie du rendu : `*.log` n'est plus ignore et
+  `logs/` contient ceux produits par `examples/basic_usage.py`.
+- Une tache abandonnee garde la puce `•` et son nom est barre
+  (`Task.display_name()`, caractere Unicode U+0336).
+- `InvalidEntryTypeError` herite de `InvalidStateTransitionError` : le sujet
+  classe "migrer une note" parmi les transitions d'etat interdites.
+- Tests : `tests/test_logging.py` et nouveaux cas dans
+  `tests/test_task_lifecycle.py`.
+
+```python
+from bullet_journal import Task, setup_logging
+
+setup_logging("logs")          # cree logs/debug.log et logs/errors.log
+task = Task("Ranger")
+task.cancel()
+print(task)                    # • R̶a̶n̶g̶e̶r̶
+```
+
+### Etape 4 : DailyLog et BulletJournal (branches `feature/daily-log` et `feature/journal`)
+
+- `journal/daily.py` : `DailyLog` (realise par un autre membre) : `add()`
+  refuse une entree d'un autre jour et ignore les doublons, `remove()`,
+  `active_tasks()`.
+- `journal/journal.py` : `BulletJournal`, point d'entree de la
+  bibliotheque. Les logs journaliers sont ranges dans un dictionnaire
+  `date -> DailyLog`, crees au premier ajout.
+
+| Methode | Role | Exigence du sujet |
+|---|---|---|
+| `add_task(name, description, day=None, priority, idea)` | Cree une tache dans le log du jour | Ajouter une tache au journal du jour |
+| `add_entry(entry)` | Range n'importe quelle entree dans le log de sa date | Trois types d'entrees |
+| `complete_task(entry_id)` | Termine une tache | Marquer une tache comme terminee |
+| `remove_entry(entry_id)` | Supprime une entree et la retourne | Supprimer une tache |
+| `active_tasks(day=None)` | Taches a faire ou planifiees, tout le journal ou un jour | Afficher les taches en cours |
+| `get_entry(entry_id)`, `get_task(entry_id)` | Retrouve une entree par identifiant unique | Identifiant unique |
+| `daily_log(day=None)`, `daily_logs` | Acces aux logs journaliers | Daily Logs (niveau 2) |
+
+Erreurs : `EntryNotFoundError` (identifiant inconnu), `InvalidEntryTypeError`
+(operation de tache sur une note ou un evenement),
+`InvalidStateTransitionError` (par exemple terminer une tache abandonnee).
+Chaque action est tracee dans les logs.
+
+```python
+from bullet_journal import BulletJournal
+
+journal = BulletJournal()
+pain = journal.add_task("Acheter du pain", "boulangerie")
+journal.add_task("Seance de sport", priority=True)
+journal.complete_task(pain.id)
+for task in journal.active_tasks():
+    print(task)                # * • Seance de sport
+```
+
+### Niveau 2 : repartition du travail
+
+Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
+Chaque lot se fait sur sa propre branche, avec une PR vers `etape5`.
+
+Lot A (Note, Event) :
+
+- [ ] `Note` et `Event` (voir etape 3 ci-dessus) et leurs tests.
+- [ ] `BulletJournal.add_note()` et `add_event()`, sur le modele de
+  `add_task()`, avec leurs tests.
+
+Lot B (MonthlyLog) :
+
+- [ ] `journal/monthly.py` : `MonthlyLog` (mois represente par son premier
+  jour, `contains_date()`, `add()`, `remove()`, `active_tasks()`).
+- [ ] Tests dans `tests/test_monthly_log.py`.
+- [ ] `environment.yml` (environnement Anaconda).
+- [ ] Test des 25 cases de la table des transitions (voir etape 5).
+
+Migration et logs mensuels dans `BulletJournal` :
+
+- [x] Migration jour -> jour (la tache d'origine passe a `>`, une copie
+  active est creee dans le log cible).
+- [ ] Migration mois -> mois (le service est pret, il manque
+  `MonthlyLog`).
+- [ ] Trois tests simples en bas de `tests/test_migration.py`.
+- [ ] `BulletJournal.monthly_log()` et rangement des entrees mensuelles.
+
+### Etape 6 : migration (branche `feature/migration`)
+
+Migrer une tache non terminee, c'est la reporter dans un log plus recent :
+
+1. une **copie** est creee dans le log cible : nouvel identifiant, etat
+   `TODO`, memes nom, description et signifiants, et
+   `copy.migrated_from == original.id` ;
+2. l'**originale** reste dans son log avec le symbole `>` ; l'etat
+   `MIGRATED` est definitif (voir la table des transitions).
+
+| Fonction | Role |
+|---|---|
+| `services.migration.migrate_task(task, to_day)` | Migre une tache, retourne la copie |
+| `services.migration.migrate_tasks(tasks, target_log, to_day)` | Migre un lot dans un log (tout ou rien) |
+| `BulletJournal.migrate_task(entry_id, to_day=None)` | Migre une tache du journal (vers aujourd'hui par defaut) |
+| `BulletJournal.migrate_day(from_day, to_day=None)` | Revue quotidienne : migre toutes les taches actives d'un jour |
+
+Erreurs : `InvalidEntryTypeError` (note ou evenement),
+`InvalidStateTransitionError` (tache terminee, abandonnee ou deja migree),
+`InvalidDateError` (date cible qui n'est pas posterieure).
+
+`migrate_tasks` accepte n'importe quel log ayant une methode `add()` : il
+servira tel quel a la migration de mois en mois avec `MonthlyLog`.
+
+```python
+journal = BulletJournal()
+pain = journal.add_task("Acheter du pain", day="2026-12-04")
+journal.migrate_day("2026-12-04", "2026-12-05")
+print(pain)                                   # > Acheter du pain
+print(journal.active_tasks("2026-12-05")[0])  # • Acheter du pain
+```
+
+### Integration continue (avancee depuis l'etape 10)
+
+`.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
+avec Python 3.10 et 3.12 : installation de `requirements.txt`, `flake8`, puis
+`pytest` avec la couverture. Une PR ne doit etre fusionnee que si la CI est
+verte.
 
 ### Lancer les tests
 
@@ -415,5 +640,6 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Etape 3 : implementer `Task`, `Event` et `Note` en heritant de `Entry`, avec
-leurs symboles et les signifiants `priority` et `idea` pour les taches.
+Niveau 2 : `Note`, `Event`, `MonthlyLog` (en cours, voir la repartition
+ci-dessus), puis la migration de mois en mois et l'affichage console avec
+les symboles.
