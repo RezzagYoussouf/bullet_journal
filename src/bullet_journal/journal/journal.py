@@ -1,6 +1,7 @@
-"""Point d'entree BulletJournal : le journal et ses logs journaliers."""
+"""Point d'entree BulletJournal : le journal et ses logs."""
 
 import logging
+from collections.abc import Iterator
 from datetime import date, time
 
 from bullet_journal.exceptions import (
@@ -9,6 +10,7 @@ from bullet_journal.exceptions import (
     InvalidEntryTypeError,
 )
 from bullet_journal.journal.daily import DailyLog
+from bullet_journal.journal.monthly import MonthlyLog
 from bullet_journal.models.entry import Entry, to_date
 from bullet_journal.models.event import Event
 from bullet_journal.models.note import Note
@@ -19,18 +21,21 @@ logger = logging.getLogger(__name__)
 
 
 class BulletJournal:
-    """Journal complet, organise en logs journaliers.
+    """Journal complet, organise en logs journaliers et mensuels.
 
     Choix de conception : les ``DailyLog`` sont ranges dans un
-    dictionnaire indexe par date. Retrouver le log d'un jour est donc
-    immediat, et un log n'est cree qu'au premier ajout d'une entree a
-    cette date. Les entrees sont toujours designees par leur identifiant
-    unique : deux taches peuvent porter le meme nom.
+    dictionnaire indexe par date, les ``MonthlyLog`` dans un dictionnaire
+    indexe par le premier jour du mois. Retrouver un log est donc
+    immediat, et un log n'est cree qu'au premier acces. Une entree est
+    soit dans un log journalier, soit dans un log mensuel. Les entrees
+    sont toujours designees par leur identifiant unique : deux taches
+    peuvent porter le meme nom.
     """
 
     def __init__(self) -> None:
         """Cree un journal vide."""
         self._daily_logs: dict[date, DailyLog] = {}
+        self._monthly_logs: dict[date, MonthlyLog] = {}
 
     # --- Logs -------------------------------------------------------------
 
@@ -50,6 +55,28 @@ class BulletJournal:
             logger.debug("Log journalier cree pour le %s", day)
         return self._daily_logs[day]
 
+    @property
+    def monthly_logs(self) -> list[MonthlyLog]:
+        """Logs mensuels existants, du plus ancien au plus recent."""
+        return [self._monthly_logs[m] for m in sorted(self._monthly_logs)]
+
+    def monthly_log(self, month: date | str | None = None) -> MonthlyLog:
+        """Retourne le log du mois de ``month`` (mois courant par defaut).
+
+        ``month`` peut etre n'importe quel jour du mois. Le log est cree
+        s'il n'existe pas encore.
+        """
+        key = month_start(month)
+        if key not in self._monthly_logs:
+            self._monthly_logs[key] = MonthlyLog(key)
+            logger.debug("Log mensuel cree pour %s", key.strftime("%m/%Y"))
+        return self._monthly_logs[key]
+
+    def _logs(self) -> Iterator[DailyLog | MonthlyLog]:
+        """Parcourt tous les logs : mensuels puis journaliers."""
+        yield from self._monthly_logs.values()
+        yield from self._daily_logs.values()
+
     # --- Entrees ----------------------------------------------------------
 
     def add_entry(self, entry: Entry) -> Entry:
@@ -66,6 +93,43 @@ class BulletJournal:
             entry.log_date, entry.name, entry.id,
         )
         return entry
+
+    def add_monthly_entry(self, entry: Entry) -> Entry:
+        """Ajoute une entree dans le log mensuel de sa date et la retourne.
+
+        Raises:
+            TypeError: si ``entry`` n'est pas une ``Entry``.
+        """
+        if not isinstance(entry, Entry):
+            raise TypeError(f"Entree attendue, recu {entry!r}")
+        self.monthly_log(entry.log_date).add(entry)
+        logger.info(
+            "Entree mensuelle ajoutee pour %s : %r (id=%s)",
+            entry.log_date.strftime("%m/%Y"), entry.name, entry.id,
+        )
+        return entry
+
+    def add_monthly_task(
+        self,
+        name: str,
+        description: str = "",
+        month: date | str | None = None,
+        priority: bool = False,
+        idea: bool = False,
+    ) -> Task:
+        """Cree une tache dans le log du mois ``month`` et la retourne.
+
+        La tache est datee du premier jour du mois.
+        """
+        task = Task(
+            name,
+            description,
+            log_date=month_start(month),
+            priority=priority,
+            idea=idea,
+        )
+        self.add_monthly_entry(task)
+        return task
 
     def add_task(
         self,
@@ -130,10 +194,18 @@ class BulletJournal:
         Raises:
             EntryNotFoundError: si aucune entree ne correspond.
         """
-        for log in self._daily_logs.values():
+        return self._find(entry_id)[1]
+
+    def _find(self, entry_id: str) -> tuple[DailyLog | MonthlyLog, Entry]:
+        """Retourne le log qui contient l'entree, et l'entree.
+
+        Raises:
+            EntryNotFoundError: si aucune entree ne correspond.
+        """
+        for log in self._logs():
             for entry in log.entries:
                 if entry.id == entry_id:
-                    return entry
+                    return log, entry
         logger.error("Entree introuvable : id=%s", entry_id)
         raise EntryNotFoundError(
             f"Aucune entree avec l'identifiant {entry_id!r}."
@@ -145,8 +217,8 @@ class BulletJournal:
         Raises:
             EntryNotFoundError: si aucune entree ne correspond.
         """
-        entry = self.get_entry(entry_id)
-        self._daily_logs[entry.log_date].remove(entry_id)
+        log, entry = self._find(entry_id)
+        log.remove(entry_id)
         logger.info("Entree supprimee : %r (id=%s)", entry.name, entry_id)
         return entry
 
@@ -220,28 +292,74 @@ class BulletJournal:
         """
         from_day = to_date(from_day)
         to_day = date.today() if to_day is None else to_date(to_day)
-        if to_day <= from_day:
-            logger.error(
-                "Migration refusee : %s n'est pas apres le %s",
-                to_day, from_day,
-            )
-            raise InvalidDateError(
-                f"Une migration va vers un log plus recent : {to_day} "
-                f"n'est pas apres le {from_day}."
-            )
-        tasks = self.active_tasks(from_day)
+        _check_forward(from_day, to_day)
+        log = self._daily_logs.get(from_day)
+        tasks = log.active_tasks() if log else []
         if not tasks:
             return []
         return migration.migrate_tasks(tasks, self.daily_log(to_day), to_day)
 
+    def migrate_month(
+        self, from_month: date | str, to_month: date | str | None = None
+    ) -> list[Task]:
+        """Migre les taches actives du log mensuel ``from_month``.
+
+        C'est la revue mensuelle : les taches non traitees du mois sont
+        reportees dans le log mensuel de ``to_month`` (mois courant par
+        defaut), datees de son premier jour. Retourne les copies.
+
+        Raises:
+            InvalidDateError: si ``to_month`` n'est pas apres
+                ``from_month``.
+        """
+        from_month = month_start(from_month)
+        to_month = month_start(to_month)
+        _check_forward(from_month, to_month)
+        log = self._monthly_logs.get(from_month)
+        tasks = log.active_tasks() if log else []
+        if not tasks:
+            return []
+        return migration.migrate_tasks(
+            tasks, self.monthly_log(to_month), to_month
+        )
+
     def active_tasks(self, day: date | str | None = None) -> list[Task]:
         """Retourne les taches en cours (a faire ou planifiees).
 
-        Sans ``day``, parcourt tout le journal dans l'ordre des dates ;
-        sinon, seulement le log de ce jour.
+        Sans ``day``, parcourt tout le journal (logs mensuels compris)
+        dans l'ordre des dates ; sinon, seulement le log journalier de ce
+        jour.
         """
         if day is not None:
             day = to_date(day)
             log = self._daily_logs.get(day)
             return log.active_tasks() if log else []
-        return [task for log in self.daily_logs for task in log.active_tasks()]
+        tasks = [task for log in self._logs() for task in log.active_tasks()]
+        # Tri stable : a date egale, les taches mensuelles restent devant.
+        return sorted(tasks, key=lambda task: task.log_date)
+
+
+def month_start(value: date | str | None = None) -> date:
+    """Retourne le premier jour du mois de ``value`` (mois courant si None).
+
+    Raises:
+        InvalidDateError: si ``value`` n'est pas une date valide.
+    """
+    day = date.today() if value is None else to_date(value)
+    return day.replace(day=1)
+
+
+def _check_forward(start: date, end: date) -> None:
+    """Verifie qu'une migration va de ``start`` vers une date posterieure.
+
+    Raises:
+        InvalidDateError: si ``end`` n'est pas apres ``start``.
+    """
+    if end <= start:
+        logger.error(
+            "Migration refusee : %s n'est pas apres le %s", end, start
+        )
+        raise InvalidDateError(
+            f"Une migration va vers un log plus recent : {end} "
+            f"n'est pas apres le {start}."
+        )
