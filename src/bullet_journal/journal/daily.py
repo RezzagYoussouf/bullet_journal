@@ -3,14 +3,14 @@
 from datetime import date
 
 from bullet_journal.exceptions import EntryNotFoundError, InvalidDateError
-from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.task import Task
 
 
 class DailyLog:
     """Ensemble des entrees d'un jour donne."""
 
-    def __init__(self, log_date=None):
+    def __init__(self, log_date: DateLike | None = None) -> None:
         """Cree un log vide pour ``log_date`` (aujourd'hui par defaut)."""
         self.date = date.today() if log_date is None else to_date(log_date)
         self.entries: list[Entry] = []

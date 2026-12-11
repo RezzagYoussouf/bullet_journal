@@ -1,0 +1,81 @@
+Installation et utilisation
+===========================
+
+Installation
+------------
+
+Avec Anaconda (environnement du projet) :
+
+.. code-block:: console
+
+   conda env create -f environment.yml
+   conda activate bullet_journal
+   pip install -e .
+
+Ou avec ``pip`` seulement (Python 3.10 ou plus) :
+
+.. code-block:: console
+
+   pip install -r requirements.txt
+   pip install -e .
+
+Verifier l'installation :
+
+.. code-block:: console
+
+   python -m pytest
+   python examples/basic_usage.py
+
+Premiers pas
+------------
+
+.. code-block:: python
+
+   from bullet_journal import BulletJournal, setup_logging
+
+   setup_logging("logs")          # logs/debug.log et logs/errors.log
+   journal = BulletJournal()
+
+   # Niveau 1 : le journal du jour
+   pain = journal.add_task("Acheter du pain", "boulangerie")
+   sport = journal.add_task("Seance de sport", priority=True)
+   journal.add_event("Cours de Python", event_time="14:00")
+   journal.add_note("Penser a reserver la salle")
+
+   journal.complete_task(pain.id)
+   for task in journal.active_tasks():
+       print(task)                # * • Seance de sport
+
+Les entrees sont toujours designees par leur identifiant unique
+(``entry.id``) : deux taches peuvent porter le meme nom.
+
+Migration
+---------
+
+.. code-block:: python
+
+   # Revue quotidienne : les taches non faites d'hier passent a aujourd'hui
+   journal.migrate_day("2026-12-10", "2026-12-11")
+
+   # Revue mensuelle
+   loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
+   journal.migrate_month("2026-12-01", "2027-01-01")
+   print(loyer)                   # > Payer le loyer
+
+Gestion des erreurs
+-------------------
+
+Toutes les erreurs de la bibliotheque heritent de
+:class:`bullet_journal.exceptions.BulletJournalError` :
+
+.. code-block:: python
+
+   from bullet_journal import BulletJournalError
+
+   try:
+       journal.complete_task("identifiant-inconnu")
+   except BulletJournalError as error:
+       print(error)
+
+Chaque erreur est aussi ecrite dans ``logs/errors.log`` si
+:func:`bullet_journal.setup_logging` a ete appele.

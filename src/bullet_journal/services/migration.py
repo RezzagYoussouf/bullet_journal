@@ -25,7 +25,7 @@ from bullet_journal.exceptions import (
     InvalidEntryTypeError,
     InvalidStateTransitionError,
 )
-from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.task import Task
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ class SupportsAdd(Protocol):
         """Ajoute une entree au log."""
 
 
-def check_migration(entry: Entry, to_day: date | str) -> date:
+def check_migration(entry: Entry, to_day: DateLike) -> date:
     """Verifie qu'une entree peut etre migree vers ``to_day``.
 
     Retourne la date cible convertie en ``date``.
@@ -69,7 +69,7 @@ def check_migration(entry: Entry, to_day: date | str) -> date:
     return target
 
 
-def migrate_task(task: Task, to_day: date | str) -> Task:
+def migrate_task(task: Task, to_day: DateLike) -> Task:
     """Migre ``task`` vers le jour ``to_day`` et retourne la copie.
 
     L'originale passe a l'etat MIGRATED (``>``). La copie, datee de
@@ -104,7 +104,7 @@ def migrate_task(task: Task, to_day: date | str) -> Task:
 def migrate_tasks(
     tasks: Iterable[Task],
     target_log: SupportsAdd,
-    to_day: date | str,
+    to_day: DateLike,
 ) -> list[Task]:
     """Migre plusieurs taches dans ``target_log`` et retourne les copies.
 

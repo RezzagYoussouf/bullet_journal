@@ -3,7 +3,7 @@
 from datetime import date, time
 
 from bullet_journal.exceptions import InvalidDateError
-from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.entry import DateLike, Entry, to_date
 
 
 class Event(Entry):
@@ -13,10 +13,10 @@ class Event(Entry):
         self,
         name: str,
         description: str = "",
-        log_date=None,
-        event_date=None,
-        event_time=None,
-    ):
+        log_date: DateLike | None = None,
+        event_date: DateLike | None = None,
+        event_time: time | str | None = None,
+    ) -> None:
         """Cree un evenement."""
         super().__init__(name, description, log_date)
         self.event_date = event_date
@@ -28,7 +28,7 @@ class Event(Entry):
         return self._event_date
 
     @event_date.setter
-    def event_date(self, value) -> None:
+    def event_date(self, value: DateLike | None) -> None:
         if value is None:
             self._event_date = self.log_date
         else:
@@ -40,7 +40,7 @@ class Event(Entry):
         return self._event_time
 
     @event_time.setter
-    def event_time(self, value) -> None:
+    def event_time(self, value: time | str | None) -> None:
         if value is None or isinstance(value, time):
             self._event_time = value
         elif isinstance(value, str):

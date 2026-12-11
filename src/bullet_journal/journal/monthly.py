@@ -3,7 +3,7 @@
 from datetime import date
 
 from bullet_journal.exceptions import EntryNotFoundError, InvalidDateError
-from bullet_journal.models.entry import Entry, to_date
+from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.task import Task
 
 
@@ -15,7 +15,7 @@ class MonthlyLog:
     au mois si sa ``log_date`` tombe n'importe quel jour de ce mois.
     """
 
-    def __init__(self, month=None) -> None:
+    def __init__(self, month: DateLike | None = None) -> None:
         """Cree un log vide pour ``month`` (mois courant par defaut).
 
         ``month`` peut etre n'importe quel jour du mois (date, datetime ou
