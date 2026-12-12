@@ -499,4 +499,4 @@ pour livrer un ensemble termine.
 |---|---|
 | Youssouf | Modele (`Entry`, `Task`, cycle de vie), logging, `BulletJournal`, migration, logs mensuels, Future Log, JSON, recherche, ligne de commande, Sphinx, CI |
 | deusyg | `DailyLog`, `Note`, `Event`, ajout des notes et evenements au journal, affichage console, tests de migration |
-| Souad | `MonthlyLog`, `environment.yml`, test de la table des transitions |
+| Wael | `MonthlyLog`, `environment.yml`, test de la table des transitions |
