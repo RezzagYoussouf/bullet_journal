@@ -359,7 +359,7 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON et recherche faits ; Markdown abandonne |
-| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
+| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | 13 dec. | Future Log fait ; le reste en cours |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
 
 Changements par rapport au plan initial : le logging passe de l'etape 8 a
@@ -770,9 +770,26 @@ Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
 - [ ] Export Markdown : `rendering/markdown.py` et `tests/test_markdown.py`.
 - [ ] `Collection` et `Index` : `journal/collection.py`, `journal/index.py`
   et `tests/test_collections.py`.
-- [ ] Future Log : `journal/future.py` et integration dans `BulletJournal`.
+- [x] Future Log : `journal/future.py` et integration dans `BulletJournal`.
 - [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
 - [ ] Interface en ligne de commande.
+
+### Future Log (branche `feature/future-log`, niveau 3)
+
+`journal/future.py` : `FutureLog` range les entrees des mois a venir par
+mois (premier jour du mois). Un mois passe est refuse.
+
+| Methode de `BulletJournal` | Role |
+|---|---|
+| `future_log` | Le `FutureLog` du journal (`months`, `entries`, `entries_for(month)`) |
+| `add_future_task(name, month, ...)` | Tache prevue pour un mois, datee du 1er |
+| `add_future_entry(entry)` | N'importe quelle entree, gardee sous le mois de sa date |
+| `pull_future(month=None)` | Debut de mois : reporte les entrees prevues dans le log mensuel |
+
+Les entrees du Future Log sont trouvees par `get_entry`, `remove_entry`,
+`complete_task`, `search` et `active_tasks`, et sont sauvegardees en JSON
+(cle `"future_log"`). Un mois devenu passe depuis la sauvegarde se
+recharge sans erreur.
 
 ### Integration continue (avancee depuis l'etape 10)
 

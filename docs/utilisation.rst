@@ -62,6 +62,19 @@ Migration
    journal.migrate_month("2026-12-01", "2027-01-01")
    print(loyer)                   # > Payer le loyer
 
+Future Log
+----------
+
+.. code-block:: python
+
+   # Prevoir pour un mois a venir
+   journal.add_future_task("Renouveler le passeport", month="2027-03-01")
+
+   # Debut mars : ramener les entrees prevues dans le log mensuel
+   journal.pull_future("2027-03-01")
+
+Un mois deja passe est refuse (``InvalidDateError``).
+
 Recherche
 ---------
 

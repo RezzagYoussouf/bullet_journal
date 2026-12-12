@@ -136,6 +136,19 @@ def main() -> None:
         for entry in log.entries:
             print("  ", entry)
 
+    print("\n=== Future Log (niveau 3) ===")
+    mois.add_future_task("Renouveler le passeport", month="2027-03-01")
+    mois.add_future_task("Reserver les vacances", month="2027-06-01",
+                         priority=True)
+    for month in mois.future_log.months:
+        print(f"Prevu pour {month:%m/%Y} :")
+        for entry in mois.future_log.entries_for(month):
+            print("  ", entry)
+    mois.pull_future("2027-03-01")
+    print("Apres pull_future(03/2027), log du mois 03/2027 :")
+    for entry in mois.monthly_log("2027-03-01").entries:
+        print("  ", entry)
+
     print("\n=== Affichage console ===")
     print(render_legend())
     print()

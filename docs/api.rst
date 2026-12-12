@@ -12,6 +12,8 @@ Journal
 
 .. automodule:: bullet_journal.journal.monthly
 
+.. automodule:: bullet_journal.journal.future
+
 .. automodule:: bullet_journal.journal.collection
 
 .. automodule:: bullet_journal.journal.index
