@@ -763,6 +763,17 @@ A faire par les autres membres :
   `search_entries` et `BulletJournal.search`.
 - [ ] Ses tests en bas de `tests/test_search.py`.
 
+### Fin du niveau 3 : repartition (12 decembre)
+
+Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
+
+- [ ] Export Markdown : `rendering/markdown.py` et `tests/test_markdown.py`.
+- [ ] `Collection` et `Index` : `journal/collection.py`, `journal/index.py`
+  et `tests/test_collections.py`.
+- [ ] Future Log : `journal/future.py` et integration dans `BulletJournal`.
+- [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
+- [ ] Interface en ligne de commande.
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,

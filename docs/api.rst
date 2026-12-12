@@ -12,6 +12,10 @@ Journal
 
 .. automodule:: bullet_journal.journal.monthly
 
+.. automodule:: bullet_journal.journal.collection
+
+.. automodule:: bullet_journal.journal.index
+
 Entrees
 -------
 
@@ -41,6 +45,8 @@ Affichage
 ---------
 
 .. automodule:: bullet_journal.rendering.console
+
+.. automodule:: bullet_journal.rendering.markdown
 
 Exceptions et journalisation
 ----------------------------
