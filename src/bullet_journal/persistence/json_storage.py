@@ -7,7 +7,8 @@ sujet) ::
       "format": "bullet_journal",
       "version": 1,
       "monthly_logs": {"2026-12-01": [ ...entrees... ]},
-      "daily_logs": {"2026-12-05": [ ...entrees... ]}
+      "daily_logs": {"2026-12-05": [ ...entrees... ]},
+      "future_log": {"2027-03-01": [ ...entrees... ]}
     }
 
 Chaque entree est un dictionnaire avec son ``type`` (``task``, ``note``
@@ -141,6 +142,12 @@ def journal_to_dict(journal: BulletJournal) -> dict[str, Any]:
             log.date.isoformat(): [entry_to_dict(e) for e in log.entries]
             for log in journal.daily_logs
         },
+        "future_log": {
+            month.isoformat(): [
+                entry_to_dict(e) for e in journal.future_log.entries_for(month)
+            ]
+            for month in journal.future_log.months
+        },
     }
 
 
@@ -168,6 +175,17 @@ def journal_from_dict(data: dict[str, Any]) -> BulletJournal:
                 log = get_log(to_date(day))
                 for entry_data in entries:
                     log.add(entry_from_dict(entry_data))
+        # Le mois sauvegarde peut etre passe depuis : on prend la date de
+        # l'entree comme reference pour ne pas la refuser au chargement.
+        for month, entries in data.get("future_log", {}).items():
+            for entry_data in entries:
+                entry = entry_from_dict(entry_data)
+                if entry.log_date.replace(day=1) != to_date(month):
+                    raise PersistenceError(
+                        f"Entree du Future Log rangee sous le mauvais mois : "
+                        f"{entry.name!r} ({entry.log_date}) sous {month}."
+                    )
+                journal.future_log.add(entry, today=entry.log_date)
     except PersistenceError:
         raise
     except (AttributeError, TypeError, BulletJournalError) as error:

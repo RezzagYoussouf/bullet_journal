@@ -47,7 +47,8 @@ loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
 journal.migrate_month("2026-12-01", "2027-01-01")
 print(loyer)                   # > Payer le loyer
 
-# Niveau 3 : sauvegarde JSON
+# Niveau 3 : recherche et sauvegarde JSON
+journal.search("pain")         # nom ou description, sans accents
 journal.save("mon_journal.json")
 journal = BulletJournal.load("mon_journal.json")
 
@@ -60,6 +61,15 @@ except BulletJournalError as error:
 
 Les entrees sont designees par leur identifiant unique (`entry.id`) : deux
 taches peuvent porter le meme nom.
+
+En ligne de commande (le journal est garde dans `journal.json`) :
+
+```powershell
+python -m bullet_journal add "Acheter du pain" --priority
+python -m bullet_journal list --ids
+python -m bullet_journal done 3f2a        # debut de l'identifiant
+python -m bullet_journal --help           # toutes les commandes
+```
 
 ## Documentation
 
@@ -357,8 +367,8 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait |
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
-| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON fait |
-| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
+| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON et recherche faits ; Markdown abandonne |
+| P5 | Future Log, Index, Collections, CLI (PyPI non retenu) | 3 et bonus | 13 dec. | Future Log et CLI faits ; Collections en cours |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
 
 Changements par rapport au plan initial : le logging passe de l'etape 8 a
@@ -421,8 +431,6 @@ pytest-cov
 flake8
 flake8-docstrings
 sphinx
-build
-twine
 ```
 
 `flake8-docstrings` impose les docstrings. Les bibliotheques necessaires au
@@ -479,7 +487,7 @@ docs/_build/
 | 6 | Fait | Migration jour -> jour et mois -> mois |
 | 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging, affichage console et JSON faits ; Markdown a faire |
-| 9 | En continu | 215 tests, couverture actuelle : 99 % (squelettes inclus) |
+| 9 | En continu | 241 tests, couverture actuelle : 100 % |
 | 10 | En cours | CI, Sphinx, installation et utilisation faits ; verification finale a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -739,6 +747,79 @@ JSON lisible (`pickle` est interdit par le sujet) :
 - Exemple de fichier : `examples/journal_exemple.json` (genere par
   `examples/basic_usage.py`).
 
+### Recherche (branche `feature/search`, niveau 3)
+
+`services/search.py` filtre les entrees ; `BulletJournal.search()` l'applique
+a tout le journal (logs mensuels compris), dans l'ordre des dates.
+
+| Fonction | Role |
+|---|---|
+| `journal.search(keyword="", entry_type=None)` | Entrees du journal qui correspondent |
+| `journal.entries()` | Toutes les entrees du journal, par date |
+| `search_entries(entries, keyword, entry_type)` | Filtre une liste d'entrees |
+| `normalize(text)` | Texte sans accents ni majuscules (`"Réunion"` -> `"reunion"`) |
+
+- Le mot-cle est cherche dans le nom **et** la description, sans tenir
+  compte des majuscules ni des accents ; un mot-cle vide ne filtre rien.
+- Les criteres se cumulent : `journal.search("pain", Task)`.
+- Un critere du mauvais type leve `TypeError`.
+
+A faire par les autres membres :
+
+- [ ] Filtre par etat (`state=TaskState.COMPLETED`...) dans
+  `search_entries` et `BulletJournal.search`.
+- [ ] Ses tests en bas de `tests/test_search.py`.
+
+### Fin du niveau 3 : repartition (12 decembre)
+
+Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
+
+- [ ] Export Markdown : `rendering/markdown.py` et `tests/test_markdown.py`.
+- [ ] `Collection` et `Index` : `journal/collection.py`, `journal/index.py`
+  et `tests/test_collections.py`.
+- [x] Future Log : `journal/future.py` et integration dans `BulletJournal`.
+- [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
+- [x] Interface en ligne de commande.
+
+La publication sur PyPI (bonus) n'est pas retenue par le groupe.
+
+### Future Log (branche `feature/future-log`, niveau 3)
+
+`journal/future.py` : `FutureLog` range les entrees des mois a venir par
+mois (premier jour du mois). Un mois passe est refuse.
+
+| Methode de `BulletJournal` | Role |
+|---|---|
+| `future_log` | Le `FutureLog` du journal (`months`, `entries`, `entries_for(month)`) |
+| `add_future_task(name, month, ...)` | Tache prevue pour un mois, datee du 1er |
+| `add_future_entry(entry)` | N'importe quelle entree, gardee sous le mois de sa date |
+| `pull_future(month=None)` | Debut de mois : reporte les entrees prevues dans le log mensuel |
+
+Les entrees du Future Log sont trouvees par `get_entry`, `remove_entry`,
+`complete_task`, `search` et `active_tasks`, et sont sauvegardees en JSON
+(cle `"future_log"`). Un mois devenu passe depuis la sauvegarde se
+recharge sans erreur.
+
+### Ligne de commande (branche `feature/cli`, bonus)
+
+`cli.py` (lance par `python -m bullet_journal` ou, apres
+`pip install -e .`, par `bullet-journal`) charge le journal depuis un
+fichier JSON (`-f`, defaut `journal.json`), execute la commande et
+sauvegarde si le journal a change.
+
+| Commande | Role |
+|---|---|
+| `add NOM [-d DESC] [--day J] [--priority] [--idea]` | Ajouter une tache |
+| `note NOM`, `event NOM [--date J] [--time HH:MM]` | Ajouter une note, un evenement |
+| `list [--ids] [--legend]` | Afficher le journal |
+| `todo [--day J]` | Taches en cours |
+| `done ID`, `cancel ID`, `remove ID` | Terminer, abandonner, supprimer (debut de l'identifiant) |
+| `migrate DE [VERS]` | Migrer les taches actives d'un jour |
+| `search [MOT] [--type task/note/event]` | Chercher |
+
+Une erreur de la bibliotheque affiche `Erreur : ...` et retourne le code 1 ;
+des arguments invalides retournent le code 2 (`argparse`).
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
@@ -774,6 +855,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Le niveau 2 est complet et la sauvegarde JSON (niveau 3) est faite.
-Prochaine PR : `etape5` vers `main`. Ensuite, s'il reste du temps avant
-le gel du 14 : recherche (niveau 3) et verification finale du rendu.
+Filtre de recherche par etat (camarades), puis verification finale du
+rendu avant le gel du 14 : clone propre, README, logs, depot public.

@@ -60,4 +60,6 @@ Logs
 Le :class:`~bullet_journal.journal.journal.BulletJournal` range chaque
 entree soit dans un :class:`~bullet_journal.journal.daily.DailyLog` (un
 jour), soit dans un :class:`~bullet_journal.journal.monthly.MonthlyLog`
-(un mois, repere par son premier jour). Les logs sont crees a la demande.
+(un mois, repere par son premier jour), soit dans le
+:class:`~bullet_journal.journal.future.FutureLog` (les mois a venir).
+Les logs sont crees a la demande.
