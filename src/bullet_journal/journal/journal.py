@@ -3,6 +3,7 @@
 import logging
 from collections.abc import Iterator
 from datetime import date, time
+from pathlib import Path
 
 from bullet_journal.exceptions import (
     EntryNotFoundError,
@@ -76,6 +77,30 @@ class BulletJournal:
         """Parcourt tous les logs : mensuels puis journaliers."""
         yield from self._monthly_logs.values()
         yield from self._daily_logs.values()
+
+    # --- Sauvegarde -------------------------------------------------------
+
+    def save(self, path: str | Path) -> Path:
+        """Sauvegarde le journal en JSON dans ``path`` et retourne le chemin.
+
+        Raises:
+            PersistenceError: si le fichier ne peut pas etre ecrit.
+        """
+        from bullet_journal.persistence.json_storage import save_journal
+
+        return save_journal(self, path)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "BulletJournal":
+        """Charge un journal sauvegarde en JSON dans ``path``.
+
+        Raises:
+            PersistenceError: si le fichier est absent ou invalide.
+        """
+        # Import local : json_storage importe deja ce module.
+        from bullet_journal.persistence.json_storage import load_journal
+
+        return load_journal(path)
 
     # --- Entrees ----------------------------------------------------------
 

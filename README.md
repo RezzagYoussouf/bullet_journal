@@ -47,6 +47,10 @@ loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
 journal.migrate_month("2026-12-01", "2027-01-01")
 print(loyer)                   # > Payer le loyer
 
+# Niveau 3 : sauvegarde JSON
+journal.save("mon_journal.json")
+journal = BulletJournal.load("mon_journal.json")
+
 # Toutes les erreurs heritent de BulletJournalError
 try:
     journal.complete_task("identifiant-inconnu")
@@ -350,10 +354,10 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P1 | `Note`, `Event`, test de la table des transitions | 1 | 7 dec. | Fait |
 | P1 | Logging (fichiers debug et erreurs), nom barre pour une tache abandonnee | Exigence technique | 6 dec. | Fait |
 | P1 | `BulletJournal` minimal : ajouter au jour, terminer, supprimer, lister les taches en cours | 1 | 7 dec. | Fait |
-| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait, sauf affichage console (en cours) |
+| P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait |
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
-| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | Si le temps le permet |
+| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON fait |
 | P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
 
@@ -474,8 +478,8 @@ docs/_build/
 | 5 | Fait | Transitions et test des 25 cases de la table |
 | 6 | Fait | Migration jour -> jour et mois -> mois |
 | 7 | A faire | Voir le plan revise (section 5) |
-| 8 | En cours | Logging fait ; affichage console en cours ; JSON et Markdown a faire |
-| 9 | En continu | 191 tests, couverture actuelle : 99 % (squelettes inclus) |
+| 8 | En cours | Logging, affichage console et JSON faits ; Markdown a faire |
+| 9 | En continu | 215 tests, couverture actuelle : 99 % (squelettes inclus) |
 | 10 | En cours | CI, Sphinx, installation et utilisation faits ; verification finale a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -651,9 +655,9 @@ Migration et logs mensuels dans `BulletJournal` :
 Affichage console (`rendering/console.py`) :
 
 - [x] `render_legend()` et `render_entries()` (modeles).
-- [ ] `render_daily_log()`, `render_monthly_log()`, `render_journal()`.
-- [ ] Tests en bas de `tests/test_console.py`.
-- [ ] Section « Affichage console » dans `examples/basic_usage.py`.
+- [x] `render_daily_log()`, `render_monthly_log()`, `render_journal()`.
+- [x] Tests en bas de `tests/test_console.py`.
+- [x] Section « Affichage console » dans `examples/basic_usage.py`.
 
 ### Etape 6 : migration (branche `feature/migration`)
 
@@ -711,6 +715,30 @@ print(loyer)                                          # > Payer le loyer
 print(journal.monthly_log("2027-01-01").entries[0])   # • Payer le loyer
 ```
 
+### Sauvegarde JSON (branche `feature/json`, niveau 3)
+
+`persistence/json_storage.py` sauvegarde tout le journal dans un fichier
+JSON lisible (`pickle` est interdit par le sujet) :
+
+| Fonction | Role |
+|---|---|
+| `save_journal(journal, path)` ou `journal.save(path)` | Ecrit le journal (fichier temporaire puis renommage : une erreur n'abime pas l'ancienne sauvegarde) |
+| `load_journal(path)` ou `BulletJournal.load(path)` | Recree le journal |
+| `entry_to_dict` / `entry_from_dict` | Conversion d'une entree |
+| `journal_to_dict` / `journal_from_dict` | Conversion du journal |
+
+- Tout est conserve : type, identifiant, date de creation, etat,
+  signifiants, `migrated_from`, date et heure des evenements, logs
+  journaliers et mensuels.
+- Au chargement, les validations des classes s'appliquent (nom vide,
+  date invalide, etat inconnu...). Toute erreur (fichier absent, JSON
+  invalide, mauvais format ou version) leve `PersistenceError` et est
+  journalisee.
+- Le format porte un nom et une version (`"format": "bullet_journal"`,
+  `"version": 1`) pour pouvoir evoluer.
+- Exemple de fichier : `examples/journal_exemple.json` (genere par
+  `examples/basic_usage.py`).
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
@@ -746,6 +774,6 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Terminer l'affichage console (camarades), puis PR `etape5` vers `main`
-pour le niveau 2. Ensuite, s'il reste du temps avant le gel du 14 :
-niveau 3 (sauvegarde JSON, recherche) et verification finale du rendu.
+Le niveau 2 est complet et la sauvegarde JSON (niveau 3) est faite.
+Prochaine PR : `etape5` vers `main`. Ensuite, s'il reste du temps avant
+le gel du 14 : recherche (niveau 3) et verification finale du rendu.
