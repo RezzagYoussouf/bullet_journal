@@ -6,7 +6,8 @@ futurs, avec le cycle de vie des taches, la migration, les symboles de la
 methode, la recherche et la sauvegarde JSON. Une interface en ligne de
 commande est fournie en bonus.
 
-Projet de groupe CY Tech (3 personnes), decembre 2026.
+Projet de groupe CY Tech (3 personnes), decembre 2026. Licence MIT (voir
+[`LICENSE`](LICENSE)).
 
 | | |
 |---|---|
