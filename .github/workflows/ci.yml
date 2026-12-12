@@ -31,3 +31,6 @@ jobs:
 
       - name: Tests et couverture
         run: python -m pytest --cov=bullet_journal --cov-report=term-missing
+
+      - name: Documentation Sphinx (avertissements = erreurs)
+        run: python -m sphinx -b html -W --keep-going docs docs/_build/html

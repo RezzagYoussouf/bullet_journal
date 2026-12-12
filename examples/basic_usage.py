@@ -19,6 +19,10 @@ from bullet_journal import (  # noqa: E402
     Task,
     setup_logging,
 )
+from bullet_journal.rendering.console import (  # noqa: E402
+    render_journal,
+    render_legend,
+)
 
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 
@@ -77,6 +81,8 @@ def main() -> None:
     sport = journal.add_task("Seance de sport", priority=True)
     rappel = journal.add_task("Appeler le dentiste")
     journal.add_task("Preparer la soutenance", day="2026-12-14")
+    journal.add_event("Cours de Python", event_time="14:00")
+    journal.add_note("Penser a reserver la salle")
 
     journal.complete_task(pain.id)
     journal.remove_entry(rappel.id)
@@ -109,10 +115,24 @@ def main() -> None:
     except BulletJournalError as error:
         print(f"{type(error).__name__} : {error}")
 
-    print(f"\nLogs ecrits dans {LOG_DIR}")
+    print("\n=== Log mensuel et migration mensuelle ===")
+    mois = BulletJournal()
+    loyer = mois.add_monthly_task("Payer le loyer", month="2026-12-01",
+                                  priority=True)
+    mois.add_monthly_task("Reserver le train", month="2026-12-01")
+    mois.complete_task(loyer.id)
+    mois.migrate_month("2026-12-01", "2027-01-01")
+    for log in mois.monthly_logs:
+        print(f"Log du mois {log.month:%m/%Y} :")
+        for entry in log.entries:
+            print("  ", entry)
 
-    # TODO : ajouter des exemples de Note et Event quand ils seront
-    # implementes, puis de MonthlyLog et de la migration mensuelle.
+    print("\n=== Affichage console ===")
+    print(render_legend())
+    print()
+    print(render_journal(mois))
+
+    print(f"\nLogs ecrits dans {LOG_DIR}")
 
 
 if __name__ == "__main__":

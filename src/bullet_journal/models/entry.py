@@ -6,8 +6,11 @@ from datetime import date, datetime
 
 from bullet_journal.exceptions import EmptyNameError, InvalidDateError
 
+# Valeurs acceptees partout ou une date est attendue.
+DateLike = date | datetime | str
 
-def to_date(value) -> date:
+
+def to_date(value: DateLike) -> date:
     """Convertit une valeur en objet ``date``.
 
     Accepte un ``date``, un ``datetime`` ou une chaine ISO ``AAAA-MM-JJ``.
@@ -35,7 +38,12 @@ class Entry(ABC):
     la date du log auquel elle appartient.
     """
 
-    def __init__(self, name: str, description: str = "", log_date=None):
+    def __init__(
+        self,
+        name: str,
+        description: str = "",
+        log_date: DateLike | None = None,
+    ) -> None:
         """Cree une entree et valide ses donnees."""
         self.id: str = str(uuid.uuid4())
         self.name = name
@@ -69,7 +77,7 @@ class Entry(ABC):
         return self._log_date
 
     @log_date.setter
-    def log_date(self, value) -> None:
+    def log_date(self, value: DateLike) -> None:
         self._log_date = to_date(value)
 
     @abstractmethod
@@ -111,7 +119,7 @@ class Entry(ABC):
             f"log_date={self.log_date.isoformat()!r})"
         )
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         """Deux entrees sont egales si elles ont le meme identifiant."""
         if not isinstance(other, Entry):
             return NotImplemented

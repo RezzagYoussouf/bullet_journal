@@ -3,7 +3,7 @@
 import logging
 
 from bullet_journal.exceptions import InvalidStateTransitionError
-from bullet_journal.models.entry import Entry
+from bullet_journal.models.entry import DateLike, Entry
 from bullet_journal.models.state import ACTIVE_STATES, TaskState
 
 # Caractere Unicode "long stroke overlay" : place apres chaque caractere,
@@ -30,10 +30,10 @@ class Task(Entry):
         self,
         name: str,
         description: str = "",
-        log_date=None,
+        log_date: DateLike | None = None,
         priority: bool = False,
         idea: bool = False,
-    ):
+    ) -> None:
         """Cree une tache a faire."""
         super().__init__(name, description, log_date)
         self._state = TaskState.TODO
