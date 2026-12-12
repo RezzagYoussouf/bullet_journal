@@ -1,3 +1,3 @@
-2026-12-12 15:36:00,999 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=8574effe-2bed-4dbe-b7ca-974f3a2b4d32)
-2026-12-12 15:36:01,000 | ERROR    | bullet_journal.journal.journal | Entree introuvable : id=identifiant-inconnu
-2026-12-12 15:36:01,001 | ERROR    | bullet_journal.services.migration | Migration refusee : Impossible de migrer 'Poster la lettre' : la tache est a l'etat MIGRATED.
+2026-12-12 16:02:41,801 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=d0bec5d3-adb6-4e1d-9496-4f3cb5377918)
+2026-12-12 16:02:41,802 | ERROR    | bullet_journal.journal.journal | Entree introuvable : id=identifiant-inconnu
+2026-12-12 16:02:41,802 | ERROR    | bullet_journal.services.migration | Migration refusee : Impossible de migrer 'Poster la lettre' : la tache est a l'etat MIGRATED.

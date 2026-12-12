@@ -12,7 +12,7 @@ Projet de groupe CY Tech (3 personnes), decembre 2026.
 |---|---|
 | Niveau 1 | Complet |
 | Niveau 2 | Complet |
-| Niveau 3 | Future Log, recherche, JSON faits ; voir [Avancement](#7-avancement) |
+| Niveau 3 | Partiel : Future Log, recherche et sauvegarde JSON (voir [Avancement](#7-avancement)) |
 | Tests | pytest, couverture superieure a 90 % (100 % hors squelettes) |
 | Qualite | PEP 8 et docstrings (flake8), annotations de type, CI GitHub Actions |
 | Documentation | Sphinx (`docs/`) |
@@ -260,17 +260,6 @@ classDiagram
         +add(entry) / entries_for(month) / pop_month(month)
     }
 
-    class Index {
-        +create(name) / get(name) / delete(name)
-        +names() list~str~
-    }
-
-    class Collection {
-        +str name
-        +list~Entry~ entries
-        +add(entry) / remove(id)
-    }
-
     Entry <|-- Task
     Entry <|-- Event
     Entry <|-- Note
@@ -278,9 +267,6 @@ classDiagram
     BulletJournal *-- DailyLog
     BulletJournal *-- MonthlyLog
     BulletJournal *-- FutureLog
-    BulletJournal ..> Index : a brancher
-    Index o-- Collection
-    Collection o-- Entry
     DailyLog o-- Entry
     MonthlyLog o-- Entry
     FutureLog o-- Entry
@@ -298,10 +284,9 @@ classDiagram
   entree dans un log et delegue aux classes specialisees.
 - `DailyLog`, `MonthlyLog`, `FutureLog` : organisation dans le temps (un
   jour, un mois repere par son premier jour, les mois a venir).
-- `Collection` et `Index` : listes thematiques retrouvees par leur nom.
 - Services sans etat : `services/migration.py` (migration),
   `services/search.py` (recherche), `persistence/json_storage.py` (JSON),
-  `rendering/console.py` et `rendering/markdown.py` (affichage).
+  `rendering/console.py` (affichage).
 
 ### Choix importants
 
@@ -376,8 +361,7 @@ les validations des classes s'appliquent. Toute erreur leve
 
 `rendering/console.py` : `render_legend()`, `render_daily_log()`,
 `render_monthly_log()`, `render_journal()` retournent le texte a afficher
-avec les symboles. `rendering/markdown.py` : export Markdown (voir
-[Avancement](#7-avancement)).
+avec les symboles.
 
 ## 7. Avancement
 
@@ -392,10 +376,10 @@ avec les symboles. `rendering/markdown.py` : export Markdown (voir
 | 2 | Migration jour -> jour et mois -> mois | Fait |
 | 2 | Signifiants et affichage avec les symboles | Fait |
 | 3 | Future Log | Fait |
-| 3 | Recherche | Fait (filtre par etat en cours) |
+| 3 | Recherche par mot-cle et par type | Fait (filtre par etat en cours) |
 | 3 | Sauvegarde JSON | Fait |
-| 3 | Export Markdown | En cours |
-| 3 | Index et Collections | En cours |
+| 3 | Export Markdown | Non realise |
+| 3 | Index et Collections | Non realise |
 | 3 | Couverture de tests superieure a 90 % | Fait |
 | Bonus | Interface en ligne de commande | Fait |
 | Bonus | Publication sur PyPI | Non retenu par le groupe |
@@ -406,11 +390,16 @@ Les fichiers concernes contiennent des commentaires `TODO (camarade)`.
 
 - [ ] Filtre de recherche par etat (`state=TaskState.COMPLETED`) dans
   `services/search.py` et `BulletJournal.search`, avec ses tests.
-- [ ] Export Markdown : `rendering/markdown.py` et `tests/test_markdown.py`.
-- [ ] `Collection` et `Index` : `journal/collection.py`, `journal/index.py`
-  et `tests/test_collections.py`.
-- [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
 - [ ] Verification finale sur un clone propre du depot.
+
+### Non realise
+
+Faute de temps, le groupe a choisi de ne pas faire tout le niveau 3 et de
+privilegier des fonctionnalites terminees et testees :
+
+- **Export Markdown** du journal ;
+- **Index et Collections** (listes thematiques retrouvees par leur nom) ;
+- **Publication sur PyPI** (bonus).
 
 ## 8. Qualite et exigences techniques
 
@@ -438,8 +427,6 @@ ensemble.
 | `InvalidDateError` | Date invalide, ou migration vers une date non posterieure |
 | `InvalidStateTransitionError` | Transition interdite pour une tache |
 | `InvalidEntryTypeError` | Operation de tache sur une note ou un evenement |
-| `DuplicateCollectionError` | Une collection porte deja ce nom |
-| `CollectionNotFoundError` | La collection demandee n'existe pas |
 | `PersistenceError` | Fichier de sauvegarde illisible, invalide ou impossible a ecrire |
 
 ## 9. Arborescence
@@ -460,10 +447,10 @@ projet_python_cy/
 |   |-- logging_config.py       setup_logging
 |   |-- models/                 entry.py, task.py, event.py, note.py, state.py
 |   |-- journal/                journal.py (BulletJournal), daily.py,
-|   |                           monthly.py, future.py, collection.py, index.py
+|   |                           monthly.py, future.py
 |   |-- services/               migration.py, search.py
 |   |-- persistence/            json_storage.py
-|   `-- rendering/              console.py, markdown.py
+|   `-- rendering/              console.py
 |-- tests/                      Un fichier de tests par module
 |-- docs/                       Sphinx : conf.py, index, utilisation,
 |                               concepts, api
@@ -492,16 +479,17 @@ documentation.
 Le plan initial en 10 etapes (une par grande partie du sujet) a ete
 reordonne le 5 decembre selon les niveaux du sujet : **un niveau 1 propre
 et complet vaut mieux qu'un niveau 3 inacheve**. Le logging est passe en
-priorite 1 (exigence technique generale) et Future Log, Index et
-Collections en dernier.
+priorite 1 (exigence technique generale) et le niveau 3 en dernier. Le
+12 decembre, le groupe a renonce a l'export Markdown et aux Collections
+pour livrer un ensemble termine.
 
 | Priorite | Contenu | Echeance | Etat |
 |---|---|---|---|
 | P1 | Entrees, cycle de vie, logging, `BulletJournal` (niveau 1) | 7 dec. | Fait |
 | P2 | Daily et Monthly Logs, migration, affichage console (niveau 2), environnement, annotations de type | 10 dec. | Fait |
 | P3 | Documentation Sphinx, README d'installation et d'utilisation | 12 dec. | Fait |
-| P4 | Sauvegarde JSON, recherche, export Markdown (niveau 3) | 13 dec. | JSON et recherche faits |
-| P5 | Future Log, Index, Collections (niveau 3), ligne de commande (bonus) | 13 dec. | Future Log et CLI faits |
+| P4 | Sauvegarde JSON, recherche (niveau 3) | 13 dec. | Fait |
+| P5 | Future Log (niveau 3), ligne de commande (bonus) | 13 dec. | Fait |
 | - | Gel du code, verification finale, depot public | 14 dec. | - |
 
 ### Repartition
