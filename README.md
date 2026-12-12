@@ -47,7 +47,8 @@ loyer = journal.add_monthly_task("Payer le loyer", month="2026-12-01")
 journal.migrate_month("2026-12-01", "2027-01-01")
 print(loyer)                   # > Payer le loyer
 
-# Niveau 3 : sauvegarde JSON
+# Niveau 3 : recherche et sauvegarde JSON
+journal.search("pain")         # nom ou description, sans accents
 journal.save("mon_journal.json")
 journal = BulletJournal.load("mon_journal.json")
 
@@ -357,7 +358,7 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P2 | `DailyLog`, `MonthlyLog`, migration jour/jour et mois/mois, affichage console avec symboles | 2 | 10 dec. | Fait |
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
-| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON fait |
+| P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON et recherche faits ; Markdown abandonne |
 | P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | - | Si le temps le permet |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
 
@@ -479,7 +480,7 @@ docs/_build/
 | 6 | Fait | Migration jour -> jour et mois -> mois |
 | 7 | A faire | Voir le plan revise (section 5) |
 | 8 | En cours | Logging, affichage console et JSON faits ; Markdown a faire |
-| 9 | En continu | 215 tests, couverture actuelle : 99 % (squelettes inclus) |
+| 9 | En continu | 241 tests, couverture actuelle : 100 % |
 | 10 | En cours | CI, Sphinx, installation et utilisation faits ; verification finale a faire |
 
 ### Etape 2 : exceptions et classes de base (branche `etape2`)
@@ -739,6 +740,29 @@ JSON lisible (`pickle` est interdit par le sujet) :
 - Exemple de fichier : `examples/journal_exemple.json` (genere par
   `examples/basic_usage.py`).
 
+### Recherche (branche `feature/search`, niveau 3)
+
+`services/search.py` filtre les entrees ; `BulletJournal.search()` l'applique
+a tout le journal (logs mensuels compris), dans l'ordre des dates.
+
+| Fonction | Role |
+|---|---|
+| `journal.search(keyword="", entry_type=None)` | Entrees du journal qui correspondent |
+| `journal.entries()` | Toutes les entrees du journal, par date |
+| `search_entries(entries, keyword, entry_type)` | Filtre une liste d'entrees |
+| `normalize(text)` | Texte sans accents ni majuscules (`"Réunion"` -> `"reunion"`) |
+
+- Le mot-cle est cherche dans le nom **et** la description, sans tenir
+  compte des majuscules ni des accents ; un mot-cle vide ne filtre rien.
+- Les criteres se cumulent : `journal.search("pain", Task)`.
+- Un critere du mauvais type leve `TypeError`.
+
+A faire par les autres membres :
+
+- [ ] Filtre par etat (`state=TaskState.COMPLETED`...) dans
+  `search_entries` et `BulletJournal.search`.
+- [ ] Ses tests en bas de `tests/test_search.py`.
+
 ### Integration continue (avancee depuis l'etape 10)
 
 `.github/workflows/ci.yml` s'execute a chaque push et a chaque Pull Request,
@@ -774,6 +798,5 @@ Si un plugin pytest installe globalement provoque une erreur (par exemple
 
 ## Prochaine etape
 
-Le niveau 2 est complet et la sauvegarde JSON (niveau 3) est faite.
-Prochaine PR : `etape5` vers `main`. Ensuite, s'il reste du temps avant
-le gel du 14 : recherche (niveau 3) et verification finale du rendu.
+Filtre de recherche par etat (camarades), puis verification finale du
+rendu avant le gel du 14 : clone propre, README, logs, depot public.

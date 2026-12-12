@@ -62,6 +62,20 @@ Migration
    journal.migrate_month("2026-12-01", "2027-01-01")
    print(loyer)                   # > Payer le loyer
 
+Recherche
+---------
+
+.. code-block:: python
+
+   from bullet_journal import Task
+
+   journal.search("reunion")            # nom ou description, sans accents
+   journal.search(entry_type=Task)      # toutes les taches
+   journal.search("pain", Task)         # criteres cumules
+
+Les resultats sont dans l'ordre des dates. ``journal.entries()`` retourne
+toutes les entrees du journal.
+
 Sauvegarde JSON
 ---------------
 

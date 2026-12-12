@@ -16,7 +16,7 @@ from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.event import Event
 from bullet_journal.models.note import Note
 from bullet_journal.models.task import Task
-from bullet_journal.services import migration
+from bullet_journal.services import migration, search
 
 logger = logging.getLogger(__name__)
 
@@ -347,6 +347,39 @@ class BulletJournal:
         return migration.migrate_tasks(
             tasks, self.monthly_log(to_month), to_month
         )
+
+    # --- Recherche --------------------------------------------------------
+
+    def entries(self) -> list[Entry]:
+        """Retourne toutes les entrees du journal, dans l'ordre des dates.
+
+        A date egale, les entrees mensuelles viennent en premier.
+        """
+        all_entries = [entry for log in self._logs() for entry in log.entries]
+        return sorted(all_entries, key=lambda entry: entry.log_date)
+
+    def search(
+        self,
+        keyword: str = "",
+        entry_type: type[Entry] | None = None,
+    ) -> list[Entry]:
+        """Cherche des entrees par mot-cle et/ou par type.
+
+        Le mot-cle est cherche dans le nom et la description, sans tenir
+        compte des majuscules ni des accents. Les resultats sont dans
+        l'ordre des dates. Voir ``services.search.search_entries``.
+
+        Raises:
+            TypeError: si un critere n'a pas le bon type.
+        """
+        results = search.search_entries(self.entries(), keyword, entry_type)
+        logger.debug(
+            "Recherche %r (type=%s) : %d resultat(s)",
+            keyword,
+            entry_type.__name__ if entry_type else "tous",
+            len(results),
+        )
+        return results
 
     def active_tasks(self, day: DateLike | None = None) -> list[Task]:
         """Retourne les taches en cours (a faire ou planifiees).

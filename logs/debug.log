@@ -1,51 +1,53 @@
-2026-12-12 15:06:41,917 | DEBUG    | bullet_journal | Logs configures dans le dossier 'logs'
-2026-12-12 15:06:41,918 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='0866b1ce-19e7-4605-ab73-545206e45689', name='Faire les courses', log_date='2026-12-12')
-2026-12-12 15:06:41,918 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='2c260e6a-f957-48cf-b851-d86a795b0d79', name='Rendre le projet Python', log_date='2026-12-15')
-2026-12-12 15:06:41,918 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='e61d014e-9aa2-44d0-81a9-440aa88e2e74', name='Apprendre Rust', log_date='2026-12-12')
-2026-12-12 15:06:41,919 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=2c260e6a-f957-48cf-b851-d86a795b0d79) : TODO -> SCHEDULED
-2026-12-12 15:06:41,920 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=2c260e6a-f957-48cf-b851-d86a795b0d79) : SCHEDULED -> COMPLETED
-2026-12-12 15:06:41,920 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=2c260e6a-f957-48cf-b851-d86a795b0d79)
-2026-12-12 15:06:41,920 | INFO     | bullet_journal.models.task | Tache 'Apprendre Rust' (id=e61d014e-9aa2-44d0-81a9-440aa88e2e74) : TODO -> ABANDONED
-2026-12-12 15:06:41,920 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='76d1ac0d-4f50-46f6-adf2-9662ef9989e8', name='Acheter du pain', log_date='2026-12-12')
-2026-12-12 15:06:41,921 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-12
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Acheter du pain' (id=76d1ac0d-4f50-46f6-adf2-9662ef9989e8)
-2026-12-12 15:06:41,921 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='0a17ed78-18cc-4258-bae7-d3d0d784bfdb', name='Seance de sport', log_date='2026-12-12')
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Seance de sport' (id=0a17ed78-18cc-4258-bae7-d3d0d784bfdb)
-2026-12-12 15:06:41,921 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='a6fee66a-0c48-4507-8d74-ac170e193de3', name='Appeler le dentiste', log_date='2026-12-12')
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Appeler le dentiste' (id=a6fee66a-0c48-4507-8d74-ac170e193de3)
-2026-12-12 15:06:41,921 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='4f1dc45e-f7c7-42bf-b562-c4690a670940', name='Preparer la soutenance', log_date='2026-12-14')
-2026-12-12 15:06:41,921 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-14
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-14 : 'Preparer la soutenance' (id=4f1dc45e-f7c7-42bf-b562-c4690a670940)
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Cours de Python' (id=2f704f2a-499a-4132-aed6-4ab89f2f0618)
-2026-12-12 15:06:41,921 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Penser a reserver la salle' (id=519f6545-a3af-472e-8f49-baafe70137d5)
-2026-12-12 15:06:41,922 | INFO     | bullet_journal.models.task | Tache 'Acheter du pain' (id=76d1ac0d-4f50-46f6-adf2-9662ef9989e8) : TODO -> COMPLETED
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.journal.journal | Entree supprimee : 'Appeler le dentiste' (id=a6fee66a-0c48-4507-8d74-ac170e193de3)
-2026-12-12 15:06:41,923 | ERROR    | bullet_journal.journal.journal | Entree introuvable : id=identifiant-inconnu
-2026-12-12 15:06:41,923 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='e3721867-13fc-4bc2-a388-35c9c92320c7', name='Poster la lettre', log_date='2026-12-04')
-2026-12-12 15:06:41,923 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-04
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-04 : 'Poster la lettre' (id=e3721867-13fc-4bc2-a388-35c9c92320c7)
-2026-12-12 15:06:41,923 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='576a2757-67b5-43cd-995d-a314afee43aa', name='Rendre le TP', log_date='2026-12-04')
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-04 : 'Rendre le TP' (id=576a2757-67b5-43cd-995d-a314afee43aa)
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.models.task | Tache 'Rendre le TP' (id=576a2757-67b5-43cd-995d-a314afee43aa) : TODO -> COMPLETED
-2026-12-12 15:06:41,923 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-05
-2026-12-12 15:06:41,923 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='86a1bfe7-06bc-4987-9d1d-f8feb3216c52', name='Poster la lettre', log_date='2026-12-05')
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.models.task | Tache 'Poster la lettre' (id=e3721867-13fc-4bc2-a388-35c9c92320c7) : TODO -> MIGRATED
-2026-12-12 15:06:41,923 | INFO     | bullet_journal.services.migration | Tache migree : 'Poster la lettre' du 2026-12-04 vers le 2026-12-05 (nouvel id=86a1bfe7-06bc-4987-9d1d-f8feb3216c52)
-2026-12-12 15:06:41,926 | ERROR    | bullet_journal.services.migration | Migration refusee : Impossible de migrer 'Poster la lettre' : la tache est a l'etat MIGRATED.
-2026-12-12 15:06:41,926 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='c9e609d0-a3c0-4401-857c-b57dea019c9b', name='Payer le loyer', log_date='2026-12-01')
-2026-12-12 15:06:41,926 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 12/2026
-2026-12-12 15:06:41,926 | INFO     | bullet_journal.journal.journal | Entree mensuelle ajoutee pour 12/2026 : 'Payer le loyer' (id=c9e609d0-a3c0-4401-857c-b57dea019c9b)
-2026-12-12 15:06:41,926 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='cecb2165-fe9a-49b3-9e32-30da230143ff', name='Reserver le train', log_date='2026-12-01')
-2026-12-12 15:06:41,926 | INFO     | bullet_journal.journal.journal | Entree mensuelle ajoutee pour 12/2026 : 'Reserver le train' (id=cecb2165-fe9a-49b3-9e32-30da230143ff)
-2026-12-12 15:06:41,926 | INFO     | bullet_journal.models.task | Tache 'Payer le loyer' (id=c9e609d0-a3c0-4401-857c-b57dea019c9b) : TODO -> COMPLETED
-2026-12-12 15:06:41,926 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 01/2027
-2026-12-12 15:06:41,926 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='1fc7c803-de42-4c3e-8312-0c5cae873a80', name='Reserver le train', log_date='2027-01-01')
-2026-12-12 15:06:41,926 | INFO     | bullet_journal.models.task | Tache 'Reserver le train' (id=cecb2165-fe9a-49b3-9e32-30da230143ff) : TODO -> MIGRATED
-2026-12-12 15:06:41,926 | INFO     | bullet_journal.services.migration | Tache migree : 'Reserver le train' du 2026-12-01 vers le 2027-01-01 (nouvel id=1fc7c803-de42-4c3e-8312-0c5cae873a80)
-2026-12-12 15:06:41,931 | INFO     | bullet_journal.persistence.json_storage | Journal sauvegarde dans 'journal_exemple.json'
-2026-12-12 15:06:41,953 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 12/2026
-2026-12-12 15:06:41,953 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='e8aa3109-4d99-466b-a67c-5e98e3e10686', name='Payer le loyer', log_date='2026-12-01')
-2026-12-12 15:06:41,953 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='5e02b25f-89fe-4c7c-b149-6ae4ad3e88b4', name='Reserver le train', log_date='2026-12-01')
-2026-12-12 15:06:41,953 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 01/2027
-2026-12-12 15:06:41,953 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='9df2bd80-5c1f-4876-b319-3c3c74964399', name='Reserver le train', log_date='2027-01-01')
-2026-12-12 15:06:41,954 | INFO     | bullet_journal.persistence.json_storage | Journal charge depuis 'journal_exemple.json'
+2026-12-12 15:27:48,971 | DEBUG    | bullet_journal | Logs configures dans le dossier 'logs'
+2026-12-12 15:27:48,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='bec6ad51-8875-4d5a-9e09-cb5f13918245', name='Faire les courses', log_date='2026-12-12')
+2026-12-12 15:27:48,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='a38521e1-77df-4bac-9b0f-af4fee97bb09', name='Rendre le projet Python', log_date='2026-12-15')
+2026-12-12 15:27:48,972 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='49548223-0525-4d2a-847b-c4cb7443e776', name='Apprendre Rust', log_date='2026-12-12')
+2026-12-12 15:27:48,972 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=a38521e1-77df-4bac-9b0f-af4fee97bb09) : TODO -> SCHEDULED
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.models.task | Tache 'Rendre le projet Python' (id=a38521e1-77df-4bac-9b0f-af4fee97bb09) : SCHEDULED -> COMPLETED
+2026-12-12 15:27:48,973 | ERROR    | bullet_journal.models.task | Transition interdite pour 'Rendre le projet Python' : COMPLETED -> TODO (id=a38521e1-77df-4bac-9b0f-af4fee97bb09)
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.models.task | Tache 'Apprendre Rust' (id=49548223-0525-4d2a-847b-c4cb7443e776) : TODO -> ABANDONED
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='4fc3b342-af36-4f41-843b-4d6ec04f2bcc', name='Acheter du pain', log_date='2026-12-12')
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-12
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Acheter du pain' (id=4fc3b342-af36-4f41-843b-4d6ec04f2bcc)
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='1afbab18-169d-4d21-8bb0-7a1a0b723599', name='Seance de sport', log_date='2026-12-12')
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Seance de sport' (id=1afbab18-169d-4d21-8bb0-7a1a0b723599)
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='153a4ee6-1fd1-44ea-a161-75eb470fe912', name='Appeler le dentiste', log_date='2026-12-12')
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Appeler le dentiste' (id=153a4ee6-1fd1-44ea-a161-75eb470fe912)
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='c19dc8b5-2781-48f1-8430-520b03966899', name='Preparer la soutenance', log_date='2026-12-14')
+2026-12-12 15:27:48,973 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-14
+2026-12-12 15:27:48,973 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-14 : 'Preparer la soutenance' (id=c19dc8b5-2781-48f1-8430-520b03966899)
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Cours de Python' (id=98b0b947-0dd3-4b58-870a-e7b7e7649761)
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-12 : 'Penser a reserver la salle' (id=354f8934-bca1-4b2c-a767-50cf3ae9bc41)
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.models.task | Tache 'Acheter du pain' (id=4fc3b342-af36-4f41-843b-4d6ec04f2bcc) : TODO -> COMPLETED
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.journal.journal | Entree supprimee : 'Appeler le dentiste' (id=153a4ee6-1fd1-44ea-a161-75eb470fe912)
+2026-12-12 15:27:48,974 | ERROR    | bullet_journal.journal.journal | Entree introuvable : id=identifiant-inconnu
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.journal.journal | Recherche 'reserver' (type=tous) : 1 resultat(s)
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.journal.journal | Recherche '' (type=Task) : 3 resultat(s)
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='ca4ca0b0-9cfc-4cf9-8027-0108aa312d9f', name='Poster la lettre', log_date='2026-12-04')
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-04
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-04 : 'Poster la lettre' (id=ca4ca0b0-9cfc-4cf9-8027-0108aa312d9f)
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='6c52249c-8e21-497d-af6d-89562cab5738', name='Rendre le TP', log_date='2026-12-04')
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.journal.journal | Entree ajoutee le 2026-12-04 : 'Rendre le TP' (id=6c52249c-8e21-497d-af6d-89562cab5738)
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.models.task | Tache 'Rendre le TP' (id=6c52249c-8e21-497d-af6d-89562cab5738) : TODO -> COMPLETED
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.journal.journal | Log journalier cree pour le 2026-12-05
+2026-12-12 15:27:48,974 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='b0df7660-6c00-47a7-bdb8-3fae38ea6209', name='Poster la lettre', log_date='2026-12-05')
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.models.task | Tache 'Poster la lettre' (id=ca4ca0b0-9cfc-4cf9-8027-0108aa312d9f) : TODO -> MIGRATED
+2026-12-12 15:27:48,974 | INFO     | bullet_journal.services.migration | Tache migree : 'Poster la lettre' du 2026-12-04 vers le 2026-12-05 (nouvel id=b0df7660-6c00-47a7-bdb8-3fae38ea6209)
+2026-12-12 15:27:48,975 | ERROR    | bullet_journal.services.migration | Migration refusee : Impossible de migrer 'Poster la lettre' : la tache est a l'etat MIGRATED.
+2026-12-12 15:27:48,975 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='d516e775-3b79-4e6e-82d1-f9a8e1b2e104', name='Payer le loyer', log_date='2026-12-01')
+2026-12-12 15:27:48,975 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 12/2026
+2026-12-12 15:27:48,975 | INFO     | bullet_journal.journal.journal | Entree mensuelle ajoutee pour 12/2026 : 'Payer le loyer' (id=d516e775-3b79-4e6e-82d1-f9a8e1b2e104)
+2026-12-12 15:27:48,975 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='2c36a7b4-5b45-4c5c-a68e-a4b8bdb3d5ac', name='Reserver le train', log_date='2026-12-01')
+2026-12-12 15:27:48,975 | INFO     | bullet_journal.journal.journal | Entree mensuelle ajoutee pour 12/2026 : 'Reserver le train' (id=2c36a7b4-5b45-4c5c-a68e-a4b8bdb3d5ac)
+2026-12-12 15:27:48,975 | INFO     | bullet_journal.models.task | Tache 'Payer le loyer' (id=d516e775-3b79-4e6e-82d1-f9a8e1b2e104) : TODO -> COMPLETED
+2026-12-12 15:27:48,975 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 01/2027
+2026-12-12 15:27:48,975 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='3e4732eb-9e35-469a-97d9-663a82ac0b11', name='Reserver le train', log_date='2027-01-01')
+2026-12-12 15:27:48,975 | INFO     | bullet_journal.models.task | Tache 'Reserver le train' (id=2c36a7b4-5b45-4c5c-a68e-a4b8bdb3d5ac) : TODO -> MIGRATED
+2026-12-12 15:27:48,975 | INFO     | bullet_journal.services.migration | Tache migree : 'Reserver le train' du 2026-12-01 vers le 2027-01-01 (nouvel id=3e4732eb-9e35-469a-97d9-663a82ac0b11)
+2026-12-12 15:27:48,978 | INFO     | bullet_journal.persistence.json_storage | Journal sauvegarde dans 'journal_exemple.json'
+2026-12-12 15:27:48,994 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 12/2026
+2026-12-12 15:27:48,994 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='3eeb8cc9-c415-4cf8-937f-83c44621c077', name='Payer le loyer', log_date='2026-12-01')
+2026-12-12 15:27:48,994 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='e0b01b2b-4194-4f74-9269-b1a14f00e172', name='Reserver le train', log_date='2026-12-01')
+2026-12-12 15:27:48,994 | DEBUG    | bullet_journal.journal.journal | Log mensuel cree pour 01/2027
+2026-12-12 15:27:48,994 | DEBUG    | bullet_journal.models.task | Tache creee : Task(id='f3ff5af5-90ec-4b24-b6e6-b42cec92cb53', name='Reserver le train', log_date='2027-01-01')
+2026-12-12 15:27:48,994 | INFO     | bullet_journal.persistence.json_storage | Journal charge depuis 'journal_exemple.json'

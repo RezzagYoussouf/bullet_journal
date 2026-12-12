@@ -30,6 +30,8 @@ Services
 
 .. automodule:: bullet_journal.services.migration
 
+.. automodule:: bullet_journal.services.search
+
 Sauvegarde
 ----------
 

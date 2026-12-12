@@ -101,6 +101,14 @@ def main() -> None:
         print(f"{type(error).__name__} : {error}")
     assert sport.is_active
 
+    print("\n=== Recherche (niveau 3) ===")
+    print('Mot-cle "reserver" :')
+    for entry in journal.search("reserver"):
+        print("  ", entry)
+    print("Taches seulement :")
+    for entry in journal.search(entry_type=Task):
+        print(f"   {entry.log_date} {entry}")
+
     print("\n=== Migration (revue quotidienne) ===")
     hier = BulletJournal()
     lettre = hier.add_task("Poster la lettre", day="2026-12-04")
