@@ -25,6 +25,7 @@ from bullet_journal.rendering.console import (  # noqa: E402
 )
 
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
+SAVE_FILE = Path(__file__).resolve().parent / "journal_exemple.json"
 
 
 def main() -> None:
@@ -131,6 +132,12 @@ def main() -> None:
     print(render_legend())
     print()
     print(render_journal(mois))
+
+    print("\n=== Sauvegarde JSON (niveau 3) ===")
+    chemin = mois.save(SAVE_FILE)
+    recharge = BulletJournal.load(chemin)
+    print(f"Journal sauvegarde dans {chemin.name} puis recharge :")
+    print(render_journal(recharge))
 
     print(f"\nLogs ecrits dans {LOG_DIR}")
 
