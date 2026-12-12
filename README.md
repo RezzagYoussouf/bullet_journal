@@ -368,7 +368,7 @@ mieux qu'un niveau 3 inacheve**. Rendu : **15 decembre 2026 a minuit**
 | P2 | `environment.yml`, type hints complets, README installation et utilisation | Exigence technique | 10 dec. | Fait |
 | P3 | Documentation Sphinx | Livrable | 12 dec. | Fait |
 | P4 | Sauvegarde JSON, export Markdown, recherche | 3 | 14 dec. | JSON et recherche faits ; Markdown abandonne |
-| P5 | Future Log, Index, Collections, PyPI, CLI | 3 et bonus | 13 dec. | Future Log fait ; le reste en cours |
+| P5 | Future Log, Index, Collections, CLI (PyPI non retenu) | 3 et bonus | 13 dec. | Future Log et CLI faits ; Collections en cours |
 | - | Gel du code le 14 au soir, verification finale, depot public, envoi du lien | Livraison | 15 dec. | - |
 
 Changements par rapport au plan initial : le logging passe de l'etape 8 a
@@ -431,8 +431,6 @@ pytest-cov
 flake8
 flake8-docstrings
 sphinx
-build
-twine
 ```
 
 `flake8-docstrings` impose les docstrings. Les bibliotheques necessaires au
@@ -782,6 +780,8 @@ Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
 - [x] Future Log : `journal/future.py` et integration dans `BulletJournal`.
 - [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
 - [x] Interface en ligne de commande.
+
+La publication sur PyPI (bonus) n'est pas retenue par le groupe.
 
 ### Future Log (branche `feature/future-log`, niveau 3)
 
