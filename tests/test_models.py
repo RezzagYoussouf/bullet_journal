@@ -18,8 +18,6 @@ from bullet_journal.models.note import Note
         exc.InvalidDateError,
         exc.InvalidStateTransitionError,
         exc.InvalidEntryTypeError,
-        exc.DuplicateCollectionError,
-        exc.CollectionNotFoundError,
         exc.PersistenceError,
     ],
 )

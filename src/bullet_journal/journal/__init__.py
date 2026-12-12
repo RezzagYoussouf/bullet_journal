@@ -1,4 +1,4 @@
-"""Organisation du journal : logs, index et collections."""
+"""Organisation du journal : logs journaliers, mensuels et futur."""
 
 from bullet_journal.journal.daily import DailyLog
 from bullet_journal.journal.future import FutureLog
