@@ -50,6 +50,11 @@ Affichage
 
 .. automodule:: bullet_journal.rendering.markdown
 
+Ligne de commande
+-----------------
+
+.. automodule:: bullet_journal.cli
+
 Exceptions et journalisation
 ----------------------------
 

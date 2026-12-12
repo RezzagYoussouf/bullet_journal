@@ -62,6 +62,15 @@ except BulletJournalError as error:
 Les entrees sont designees par leur identifiant unique (`entry.id`) : deux
 taches peuvent porter le meme nom.
 
+En ligne de commande (le journal est garde dans `journal.json`) :
+
+```powershell
+python -m bullet_journal add "Acheter du pain" --priority
+python -m bullet_journal list --ids
+python -m bullet_journal done 3f2a        # debut de l'identifiant
+python -m bullet_journal --help           # toutes les commandes
+```
+
 ## Documentation
 
 La documentation Sphinx (installation, concepts, reference de l'API tiree
@@ -772,7 +781,7 @@ Des squelettes avec des commentaires `TODO (camarade)` ont ete ajoutes.
   et `tests/test_collections.py`.
 - [x] Future Log : `journal/future.py` et integration dans `BulletJournal`.
 - [ ] Collections dans `BulletJournal` et dans la sauvegarde JSON.
-- [ ] Interface en ligne de commande.
+- [x] Interface en ligne de commande.
 
 ### Future Log (branche `feature/future-log`, niveau 3)
 
@@ -790,6 +799,26 @@ Les entrees du Future Log sont trouvees par `get_entry`, `remove_entry`,
 `complete_task`, `search` et `active_tasks`, et sont sauvegardees en JSON
 (cle `"future_log"`). Un mois devenu passe depuis la sauvegarde se
 recharge sans erreur.
+
+### Ligne de commande (branche `feature/cli`, bonus)
+
+`cli.py` (lance par `python -m bullet_journal` ou, apres
+`pip install -e .`, par `bullet-journal`) charge le journal depuis un
+fichier JSON (`-f`, defaut `journal.json`), execute la commande et
+sauvegarde si le journal a change.
+
+| Commande | Role |
+|---|---|
+| `add NOM [-d DESC] [--day J] [--priority] [--idea]` | Ajouter une tache |
+| `note NOM`, `event NOM [--date J] [--time HH:MM]` | Ajouter une note, un evenement |
+| `list [--ids] [--legend]` | Afficher le journal |
+| `todo [--day J]` | Taches en cours |
+| `done ID`, `cancel ID`, `remove ID` | Terminer, abandonner, supprimer (debut de l'identifiant) |
+| `migrate DE [VERS]` | Migrer les taches actives d'un jour |
+| `search [MOT] [--type task/note/event]` | Chercher |
+
+Une erreur de la bibliotheque affiche `Erreur : ...` et retourne le code 1 ;
+des arguments invalides retournent le code 2 (`argparse`).
 
 ### Integration continue (avancee depuis l'etape 10)
 

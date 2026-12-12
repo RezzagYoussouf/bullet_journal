@@ -102,6 +102,25 @@ liens de migration, logs journaliers et mensuels. Le fichier est du JSON
 lisible (voir ``examples/journal_exemple.json``). Un fichier absent ou
 invalide leve :class:`~bullet_journal.exceptions.PersistenceError`.
 
+Ligne de commande
+-----------------
+
+Le journal est garde dans ``journal.json`` (option ``-f`` pour un autre
+fichier) :
+
+.. code-block:: console
+
+   python -m bullet_journal add "Acheter du pain" --priority
+   python -m bullet_journal event "Cours de Python" --time 14:00
+   python -m bullet_journal list --ids
+   python -m bullet_journal done 3f2a      # debut de l'identifiant
+   python -m bullet_journal todo
+   python -m bullet_journal search pain --type task
+   python -m bullet_journal migrate 2026-12-11
+
+Apres ``pip install -e .``, la commande ``bullet-journal`` fait la meme
+chose. ``python -m bullet_journal --help`` liste toutes les commandes.
+
 Gestion des erreurs
 -------------------
 
