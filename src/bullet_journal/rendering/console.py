@@ -43,11 +43,6 @@ def render_entries(entries: Iterable[Entry]) -> str:
     return "\n".join(lines) if lines else EMPTY
 
 
-# TODO (camarade) : implementer les trois fonctions ci-dessous en
-# s'inspirant de render_legend et render_entries juste au-dessus.
-# Tests a ecrire dans tests/test_console.py (liste des cas dedans).
-
-
 def render_daily_log(log: DailyLog) -> str:
     """Retourne un log journalier : un titre puis ses entrees.
 
@@ -57,11 +52,8 @@ def render_daily_log(log: DailyLog) -> str:
           * • Acheter du pain
           ○ Anniversaire de Lea
     """
-    # TODO (camarade) :
-    #   - titre : f"Log du {log.date:%d/%m/%Y}"
-    #   - puis render_entries(log.entries) sur la ligne suivante
-    #   - relier les deux avec "\n"
-    raise NotImplementedError("TODO : afficher un log journalier")
+    title = f"Log du {log.date:%d/%m/%Y}"
+    return "\n".join([title, render_entries(log.entries)])
 
 
 def render_monthly_log(log: MonthlyLog) -> str:
@@ -72,9 +64,8 @@ def render_monthly_log(log: MonthlyLog) -> str:
         Log du mois 12/2026
           • Payer le loyer
     """
-    # TODO (camarade) : comme render_daily_log, avec le titre
-    # f"Log du mois {log.month:%m/%Y}".
-    raise NotImplementedError("TODO : afficher un log mensuel")
+    title = f"Log du mois {log.month:%m/%Y}"
+    return "\n".join([title, render_entries(log.entries)])
 
 
 def render_journal(journal: BulletJournal) -> str:
@@ -83,10 +74,8 @@ def render_journal(journal: BulletJournal) -> str:
     Les blocs sont separes par une ligne vide. Un journal sans aucun log
     donne ``"Journal vide"``.
     """
-    # TODO (camarade) :
-    #   - construire une liste de blocs : render_monthly_log(log) pour
-    #     chaque log de journal.monthly_logs, puis render_daily_log(log)
-    #     pour chaque log de journal.daily_logs ;
-    #   - si la liste est vide, retourner "Journal vide" ;
-    #   - sinon retourner "\n\n".join(blocs).
-    raise NotImplementedError("TODO : afficher tout le journal")
+    blocks = [render_monthly_log(log) for log in journal.monthly_logs]
+    blocks += [render_daily_log(log) for log in journal.daily_logs]
+    if not blocks:
+        return "Journal vide"
+    return "\n\n".join(blocks)

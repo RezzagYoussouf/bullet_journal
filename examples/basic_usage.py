@@ -19,6 +19,10 @@ from bullet_journal import (  # noqa: E402
     Task,
     setup_logging,
 )
+from bullet_journal.rendering.console import (  # noqa: E402
+    render_journal,
+    render_legend,
+)
 
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"
 SAVE_FILE = Path(__file__).resolve().parent / "journal_exemple.json"
@@ -124,20 +128,16 @@ def main() -> None:
         for entry in log.entries:
             print("  ", entry)
 
+    print("\n=== Affichage console ===")
+    print(render_legend())
+    print()
+    print(render_journal(mois))
+
     print("\n=== Sauvegarde JSON (niveau 3) ===")
     chemin = mois.save(SAVE_FILE)
     recharge = BulletJournal.load(chemin)
     print(f"Journal sauvegarde dans {chemin.name} puis recharge :")
-    for log in recharge.monthly_logs:
-        print(f"Log du mois {log.month:%m/%Y} :")
-        for entry in log.entries:
-            print("  ", entry)
-
-    # TODO (camarade) : quand render_journal sera implemente, ajouter ici
-    # une section "=== Affichage console ===" qui fait
-    #     print(render_legend())
-    #     print(render_journal(mois))
-    # (importer les deux fonctions depuis bullet_journal.rendering.console)
+    print(render_journal(recharge))
 
     print(f"\nLogs ecrits dans {LOG_DIR}")
 
