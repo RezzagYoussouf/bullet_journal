@@ -16,6 +16,7 @@ from bullet_journal.journal.monthly import MonthlyLog
 from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.event import Event
 from bullet_journal.models.note import Note
+from bullet_journal.models.state import TaskState
 from bullet_journal.models.task import Task
 from bullet_journal.services import migration, search
 
@@ -430,17 +431,21 @@ class BulletJournal:
         self,
         keyword: str = "",
         entry_type: type[Entry] | None = None,
+        state: TaskState | None = None,
     ) -> list[Entry]:
-        """Cherche des entrees par mot-cle et/ou par type.
+        """Cherche des entrees par mot-cle, par type et/ou par etat.
 
         Le mot-cle est cherche dans le nom et la description, sans tenir
         compte des majuscules ni des accents. Les resultats sont dans
-        l'ordre des dates. Voir ``services.search.search_entries``.
+        l'ordre des dates. ``state`` ne garde que les taches dans cet
+        etat. Voir ``services.search.search_entries``.
 
         Raises:
             TypeError: si un critere n'a pas le bon type.
         """
-        results = search.search_entries(self.entries(), keyword, entry_type)
+        results = search.search_entries(
+            self.entries(), keyword, entry_type, state
+        )
         logger.debug(
             "Recherche %r (type=%s) : %d resultat(s)",
             keyword,
