@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from bullet_journal import BulletJournal, Event, Note, Task
+from bullet_journal import BulletJournal, Event, Note, Task, TaskState
 from bullet_journal.services.search import matches, normalize, search_entries
 
 DAY = date(2026, 12, 5)
@@ -131,12 +131,45 @@ def test_journal_search_no_result(journal):
 
 
 # --- A completer ------------------------------------------------------------
-# TODO (camarade) : tests du filtre par etat (~15 min), une fois le
-# parametre ``state`` ajoute (voir le TODO dans services/search.py) :
-#   - search_entries([todo, done], state=TaskState.COMPLETED) == [done]
-#     (done = une tache sur laquelle on a appele complete())
-#   - le filtre par etat exclut les notes et les evenements
-#   - mot-cle + etat se cumulent : "pain" et TaskState.TODO
-#   - state="completed" (une chaine) leve TypeError
-#   - journal.search(state=TaskState.MIGRATED) trouve la tache d'origine
-#     apres un journal.migrate_task(...)
+# --- Filtre par etat --------------------------------------------------------
+
+
+def test_filter_by_state():
+    """Seules les taches dans l'etat demande sont gardees."""
+    todo = Task("A faire", log_date=DAY)
+    done = Task("Terminee", log_date=DAY)
+    done.complete()
+    assert search_entries([todo, done], state=TaskState.COMPLETED) == [done]
+
+
+def test_filter_by_state_excludes_notes_and_events():
+    """Les notes et les evenements n'ont pas d'etat : ils sont exclus."""
+    todo = Task("A faire", log_date=DAY)
+    note = Note("Une note", log_date=DAY)
+    event = Event("Un evenement", log_date=DAY)
+    results = search_entries([todo, note, event], state=TaskState.TODO)
+    assert results == [todo]
+
+
+def test_keyword_and_state_combine():
+    """Le mot-cle et l'etat se cumulent."""
+    bread = Task("Acheter du pain", log_date=DAY)
+    bread_done = Task("Pain d'epices", log_date=DAY)
+    bread_done.complete()
+    milk = Task("Acheter du lait", log_date=DAY)
+    entries = [bread, bread_done, milk]
+    assert search_entries(entries, "pain", state=TaskState.TODO) == [bread]
+
+
+def test_state_wrong_type_raises():
+    """Un etat donne sous forme de chaine est refuse."""
+    with pytest.raises(TypeError):
+        search_entries([], state="completed")
+
+
+def test_journal_search_by_state_after_migration(journal):
+    """Apres migration, la tache d'origine est trouvee comme MIGRATED."""
+    task = journal.add_task("Rendre le livre", day=DAY)
+    journal.migrate_task(task.id, to_day="2026-12-07")
+    results = journal.search(state=TaskState.MIGRATED)
+    assert results == [task]

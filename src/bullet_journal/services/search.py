@@ -8,6 +8,8 @@ import unicodedata
 from collections.abc import Iterable
 
 from bullet_journal.models.entry import Entry
+from bullet_journal.models.state import TaskState
+from bullet_journal.models.task import Task
 
 
 def normalize(text: str) -> str:
@@ -35,6 +37,7 @@ def search_entries(
     entries: Iterable[Entry],
     keyword: str = "",
     entry_type: type[Entry] | None = None,
+    state: TaskState | None = None,
 ) -> list[Entry]:
     """Retourne les entrees qui correspondent a tous les criteres donnes.
 
@@ -44,10 +47,14 @@ def search_entries(
             chaine vide ne filtre rien.
         entry_type: ne garder que ce type (``Task``, ``Event``,
             ``Note``...) ; ``None`` garde tous les types.
+        state: ne garder que les taches dans cet etat
+            (``TaskState.TODO``...) ; les notes et les evenements sont
+            alors exclus. ``None`` ne filtre rien.
 
     Raises:
-        TypeError: si ``keyword`` n'est pas une chaine ou si
-            ``entry_type`` n'est pas une sous-classe d'``Entry``.
+        TypeError: si ``keyword`` n'est pas une chaine, si
+            ``entry_type`` n'est pas une sous-classe d'``Entry`` ou si
+            ``state`` n'est pas un ``TaskState``.
     """
     if not isinstance(keyword, str):
         raise TypeError(f"Mot-cle attendu (str), recu {keyword!r}")
@@ -55,6 +62,8 @@ def search_entries(
         isinstance(entry_type, type) and issubclass(entry_type, Entry)
     ):
         raise TypeError(f"Type d'entree attendu, recu {entry_type!r}")
+    if state is not None and not isinstance(state, TaskState):
+        raise TypeError(f"Etat de tache attendu, recu {state!r}")
 
     results = list(entries)
     if keyword.strip():
@@ -62,14 +71,11 @@ def search_entries(
     if entry_type is not None:
         results = [entry for entry in results if isinstance(entry, entry_type)]
 
-    # TODO (camarade) : ajouter un filtre par etat de tache.
-    #   1. Ajouter le parametre ``state: TaskState | None = None`` a la
-    #      signature (et dans la docstring, section Args).
-    #   2. Si ``state`` n'est pas None, ne garder que les entrees qui sont
-    #      des ``Task`` ET dont ``entry.state is state`` (les notes et les
-    #      evenements sont donc exclus).
-    #   3. Si ``state`` n'est ni None ni un TaskState -> TypeError.
-    #   4. Transmettre ce parametre dans ``BulletJournal.search``
-    #      (journal/journal.py).
-    #   Tests a ecrire en bas de tests/test_search.py (liste dedans).
+    if state is not None:
+        # Seules les taches ont un etat : notes et evenements sont exclus.
+        results = [
+            entry
+            for entry in results
+            if isinstance(entry, Task) and entry.state is state
+        ]
     return results
