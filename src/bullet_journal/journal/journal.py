@@ -11,12 +11,14 @@ from bullet_journal.exceptions import (
     InvalidEntryTypeError,
 )
 from bullet_journal.journal.daily import DailyLog
+from bullet_journal.journal.future import FutureLog
 from bullet_journal.journal.monthly import MonthlyLog
 from bullet_journal.models.entry import DateLike, Entry, to_date
 from bullet_journal.models.event import Event
 from bullet_journal.models.note import Note
+from bullet_journal.models.state import TaskState
 from bullet_journal.models.task import Task
-from bullet_journal.services import migration
+from bullet_journal.services import migration, search
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +39,8 @@ class BulletJournal:
         """Cree un journal vide."""
         self._daily_logs: dict[date, DailyLog] = {}
         self._monthly_logs: dict[date, MonthlyLog] = {}
+        #: Entrees prevues pour les mois a venir (niveau 3).
+        self.future_log = FutureLog()
 
     # --- Logs -------------------------------------------------------------
 
@@ -73,10 +77,11 @@ class BulletJournal:
             logger.debug("Log mensuel cree pour %s", key.strftime("%m/%Y"))
         return self._monthly_logs[key]
 
-    def _logs(self) -> Iterator[DailyLog | MonthlyLog]:
-        """Parcourt tous les logs : mensuels puis journaliers."""
+    def _logs(self) -> Iterator[DailyLog | MonthlyLog | FutureLog]:
+        """Parcourt tous les logs : mensuels, journaliers puis futur."""
         yield from self._monthly_logs.values()
         yield from self._daily_logs.values()
+        yield self.future_log
 
     # --- Sauvegarde -------------------------------------------------------
 
@@ -156,6 +161,68 @@ class BulletJournal:
         self.add_monthly_entry(task)
         return task
 
+    # --- Future Log -------------------------------------------------------
+
+    def add_future_entry(self, entry: Entry) -> Entry:
+        """Ajoute une entree au Future Log (mois de sa date) et la retourne.
+
+        Raises:
+            TypeError: si ``entry`` n'est pas une ``Entry``.
+            InvalidDateError: si l'entree est datee d'un mois passe.
+        """
+        try:
+            self.future_log.add(entry)
+        except InvalidDateError as error:
+            logger.error("Ajout au Future Log refuse : %s", error)
+            raise
+        logger.info(
+            "Entree ajoutee au Future Log pour %s : %r (id=%s)",
+            entry.log_date.strftime("%m/%Y"), entry.name, entry.id,
+        )
+        return entry
+
+    def add_future_task(
+        self,
+        name: str,
+        month: DateLike,
+        description: str = "",
+        priority: bool = False,
+        idea: bool = False,
+    ) -> Task:
+        """Cree une tache prevue pour le mois de ``month`` et la retourne.
+
+        La tache est datee du premier jour du mois.
+
+        Raises:
+            InvalidDateError: si le mois est deja passe.
+        """
+        task = Task(
+            name,
+            description,
+            log_date=month_start(month),
+            priority=priority,
+            idea=idea,
+        )
+        return self.add_future_entry(task)
+
+    def pull_future(self, month: DateLike | None = None) -> list[Entry]:
+        """Reporte dans le log mensuel les entrees prevues pour ``month``.
+
+        A faire au debut de chaque mois (mois courant par defaut) : les
+        entrees du Future Log pour ce mois passent dans
+        ``monthly_log(month)``. Retourne les entrees deplacees.
+        """
+        key = month_start(month)
+        moved = self.future_log.pop_month(key)
+        log = self.monthly_log(key) if moved else None
+        for entry in moved:
+            log.add(entry)
+        logger.info(
+            "Future Log -> log mensuel %s : %d entree(s)",
+            key.strftime("%m/%Y"), len(moved),
+        )
+        return moved
+
     def add_task(
         self,
         name: str,
@@ -221,7 +288,9 @@ class BulletJournal:
         """
         return self._find(entry_id)[1]
 
-    def _find(self, entry_id: str) -> tuple[DailyLog | MonthlyLog, Entry]:
+    def _find(
+        self, entry_id: str
+    ) -> tuple[DailyLog | MonthlyLog | FutureLog, Entry]:
         """Retourne le log qui contient l'entree, et l'entree.
 
         Raises:
@@ -347,6 +416,43 @@ class BulletJournal:
         return migration.migrate_tasks(
             tasks, self.monthly_log(to_month), to_month
         )
+
+    # --- Recherche --------------------------------------------------------
+
+    def entries(self) -> list[Entry]:
+        """Retourne toutes les entrees du journal, dans l'ordre des dates.
+
+        A date egale, les entrees mensuelles viennent en premier.
+        """
+        all_entries = [entry for log in self._logs() for entry in log.entries]
+        return sorted(all_entries, key=lambda entry: entry.log_date)
+
+    def search(
+        self,
+        keyword: str = "",
+        entry_type: type[Entry] | None = None,
+        state: TaskState | None = None,
+    ) -> list[Entry]:
+        """Cherche des entrees par mot-cle, par type et/ou par etat.
+
+        Le mot-cle est cherche dans le nom et la description, sans tenir
+        compte des majuscules ni des accents. Les resultats sont dans
+        l'ordre des dates. ``state`` ne garde que les taches dans cet
+        etat. Voir ``services.search.search_entries``.
+
+        Raises:
+            TypeError: si un critere n'a pas le bon type.
+        """
+        results = search.search_entries(
+            self.entries(), keyword, entry_type, state
+        )
+        logger.debug(
+            "Recherche %r (type=%s) : %d resultat(s)",
+            keyword,
+            entry_type.__name__ if entry_type else "tous",
+            len(results),
+        )
+        return results
 
     def active_tasks(self, day: DateLike | None = None) -> list[Task]:
         """Retourne les taches en cours (a faire ou planifiees).

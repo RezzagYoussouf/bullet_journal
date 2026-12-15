@@ -101,6 +101,14 @@ def main() -> None:
         print(f"{type(error).__name__} : {error}")
     assert sport.is_active
 
+    print("\n=== Recherche (niveau 3) ===")
+    print('Mot-cle "reserver" :')
+    for entry in journal.search("reserver"):
+        print("  ", entry)
+    print("Taches seulement :")
+    for entry in journal.search(entry_type=Task):
+        print(f"   {entry.log_date} {entry}")
+
     print("\n=== Migration (revue quotidienne) ===")
     hier = BulletJournal()
     lettre = hier.add_task("Poster la lettre", day="2026-12-04")
@@ -127,6 +135,19 @@ def main() -> None:
         print(f"Log du mois {log.month:%m/%Y} :")
         for entry in log.entries:
             print("  ", entry)
+
+    print("\n=== Future Log (niveau 3) ===")
+    mois.add_future_task("Renouveler le passeport", month="2027-03-01")
+    mois.add_future_task("Reserver les vacances", month="2027-06-01",
+                         priority=True)
+    for month in mois.future_log.months:
+        print(f"Prevu pour {month:%m/%Y} :")
+        for entry in mois.future_log.entries_for(month):
+            print("  ", entry)
+    mois.pull_future("2027-03-01")
+    print("Apres pull_future(03/2027), log du mois 03/2027 :")
+    for entry in mois.monthly_log("2027-03-01").entries:
+        print("  ", entry)
 
     print("\n=== Affichage console ===")
     print(render_legend())

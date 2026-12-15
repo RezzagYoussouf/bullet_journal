@@ -12,6 +12,8 @@ Journal
 
 .. automodule:: bullet_journal.journal.monthly
 
+.. automodule:: bullet_journal.journal.future
+
 Entrees
 -------
 
@@ -30,6 +32,8 @@ Services
 
 .. automodule:: bullet_journal.services.migration
 
+.. automodule:: bullet_journal.services.search
+
 Sauvegarde
 ----------
 
@@ -39,6 +43,11 @@ Affichage
 ---------
 
 .. automodule:: bullet_journal.rendering.console
+
+Ligne de commande
+-----------------
+
+.. automodule:: bullet_journal.cli
 
 Exceptions et journalisation
 ----------------------------

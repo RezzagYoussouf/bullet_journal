@@ -8,7 +8,11 @@ version = "0.1.0"
 description = "Bibliotheque Python pour gerer un Bullet Journal"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 dependencies = []
+
+[project.scripts]
+bullet-journal = "bullet_journal.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "flake8", "flake8-docstrings", "sphinx"]

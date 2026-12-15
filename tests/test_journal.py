@@ -1,4 +1,4 @@
-"""Tests des logs et collections (etapes 4 et 7)."""
+"""Tests du log journalier DailyLog (etape 4)."""
 
 from datetime import date
 

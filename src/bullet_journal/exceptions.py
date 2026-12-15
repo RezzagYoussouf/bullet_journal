@@ -29,13 +29,5 @@ class InvalidEntryTypeError(InvalidStateTransitionError):
     """
 
 
-class DuplicateCollectionError(BulletJournalError):
-    """Une collection portant deja ce nom existe."""
-
-
-class CollectionNotFoundError(BulletJournalError):
-    """La collection demandee n'existe pas."""
-
-
 class PersistenceError(BulletJournalError):
     """Le fichier de sauvegarde ne peut pas etre lu ou ecrit."""

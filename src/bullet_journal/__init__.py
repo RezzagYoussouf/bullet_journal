@@ -4,8 +4,6 @@ import logging
 
 from bullet_journal.exceptions import (
     BulletJournalError,
-    CollectionNotFoundError,
-    DuplicateCollectionError,
     EmptyNameError,
     EntryNotFoundError,
     InvalidDateError,
@@ -26,9 +24,7 @@ logging.getLogger(__name__).addHandler(logging.NullHandler())
 __all__ = [
     "BulletJournal",
     "BulletJournalError",
-    "CollectionNotFoundError",
     "DailyLog",
-    "DuplicateCollectionError",
     "EmptyNameError",
     "Entry",
     "EntryNotFoundError",
