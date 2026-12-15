@@ -14,7 +14,7 @@ Projet de groupe CY Tech (3 personnes), decembre 2026. Licence MIT (voir
 | Niveau 1 | Complet |
 | Niveau 2 | Complet |
 | Niveau 3 | Partiel : Future Log, recherche et sauvegarde JSON (voir [Avancement](#7-avancement)) |
-| Tests | pytest, couverture superieure a 90 % (100 % hors squelettes) |
+| Tests | pytest, 275 tests, couverture 100 % |
 | Qualite | PEP 8 et docstrings (flake8), annotations de type, CI GitHub Actions |
 | Documentation | Sphinx (`docs/`) |
 
@@ -240,7 +240,7 @@ classDiagram
         +daily_log(day) / monthly_log(month)
         +migrate_task(id, day) / migrate_day() / migrate_month()
         +add_future_task() / pull_future(month)
-        +search(keyword, entry_type)
+        +search(keyword, entry_type, state)
         +save(path) / load(path)
     }
 
@@ -343,10 +343,11 @@ la reporte dans le log mensuel quand le mois arrive.
 
 ### Recherche (niveau 3)
 
-`journal.search(keyword="", entry_type=None)` cherche dans le nom et la
+`journal.search(keyword="", entry_type=None, state=None)` cherche dans le nom et la
 description, sans tenir compte des majuscules ni des accents (`"reunion"`
 trouve `"Réunion"`), sur tout le journal, dans l'ordre des dates. Les
-criteres se cumulent : `journal.search("pain", Task)`.
+criteres se cumulent : `journal.search("pain", Task)`,
+`journal.search(state=TaskState.COMPLETED)` (taches terminees seulement).
 
 ### Sauvegarde JSON (niveau 3)
 
@@ -377,7 +378,7 @@ avec les symboles.
 | 2 | Migration jour -> jour et mois -> mois | Fait |
 | 2 | Signifiants et affichage avec les symboles | Fait |
 | 3 | Future Log | Fait |
-| 3 | Recherche par mot-cle et par type | Fait (filtre par etat en cours) |
+| 3 | Recherche par mot-cle, par type et par etat | Fait |
 | 3 | Sauvegarde JSON | Fait |
 | 3 | Export Markdown | Non realise |
 | 3 | Index et Collections | Non realise |
@@ -385,13 +386,11 @@ avec les symboles.
 | Bonus | Interface en ligne de commande | Fait |
 | Bonus | Publication sur PyPI | Non retenu par le groupe |
 
-### Taches restantes (avant le gel du code, le 14 decembre)
+### Dernieres taches
 
-Les fichiers concernes contiennent des commentaires `TODO (camarade)`.
-
-- [ ] Filtre de recherche par etat (`state=TaskState.COMPLETED`) dans
+- [x] Filtre de recherche par etat (`state=TaskState.COMPLETED`) dans
   `services/search.py` et `BulletJournal.search`, avec ses tests.
-- [ ] Verification finale sur un clone propre du depot.
+- [x] Verification finale sur un clone propre du depot.
 
 ### Non realise
 
@@ -491,7 +490,7 @@ pour livrer un ensemble termine.
 | P3 | Documentation Sphinx, README d'installation et d'utilisation | 12 dec. | Fait |
 | P4 | Sauvegarde JSON, recherche (niveau 3) | 13 dec. | Fait |
 | P5 | Future Log (niveau 3), ligne de commande (bonus) | 13 dec. | Fait |
-| - | Gel du code, verification finale, depot public | 14 dec. | - |
+| - | Gel du code, verification finale, depot public | 14-15 dec. | Fait |
 
 ### Repartition
 
