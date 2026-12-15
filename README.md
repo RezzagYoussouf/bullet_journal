@@ -14,7 +14,7 @@ Projet de groupe CY Tech (3 personnes), decembre 2026. Licence MIT (voir
 | Niveau 1 | Complet |
 | Niveau 2 | Complet |
 | Niveau 3 | Partiel : Future Log, recherche et sauvegarde JSON (voir [Avancement](#7-avancement)) |
-| Tests | pytest, couverture superieure a 90 % (100 % hors squelettes) |
+| Tests | pytest, 275 tests, couverture 100 % |
 | Qualite | PEP 8 et docstrings (flake8), annotations de type, CI GitHub Actions |
 | Documentation | Sphinx (`docs/`) |
 
@@ -240,7 +240,7 @@ classDiagram
         +daily_log(day) / monthly_log(month)
         +migrate_task(id, day) / migrate_day() / migrate_month()
         +add_future_task() / pull_future(month)
-        +search(keyword, entry_type)
+        +search(keyword, entry_type, state)
         +save(path) / load(path)
     }
 
@@ -490,7 +490,7 @@ pour livrer un ensemble termine.
 | P3 | Documentation Sphinx, README d'installation et d'utilisation | 12 dec. | Fait |
 | P4 | Sauvegarde JSON, recherche (niveau 3) | 13 dec. | Fait |
 | P5 | Future Log (niveau 3), ligne de commande (bonus) | 13 dec. | Fait |
-| - | Gel du code, verification finale, depot public | 14 dec. | - |
+| - | Gel du code, verification finale, depot public | 14-15 dec. | Fait |
 
 ### Repartition
 
